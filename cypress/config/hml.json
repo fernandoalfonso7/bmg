@@ -1,0 +1,10 @@
+{
+    "env":{
+        "massa": {
+            "login": 123456,
+            "erro":  {
+                "msgFalhaRequisicao":"Houve um erro ao enviar os dados."
+            }
+        }
+    }
+}
