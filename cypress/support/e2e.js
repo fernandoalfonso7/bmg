@@ -1,5 +1,6 @@
 import './commandsApi'
 import './commandsWeb'
+import './commandsRetorno400'
 import 'cypress-iframe'
 import chai from 'chai'
 import chaiJsonSchema from 'chai-json-schema'
@@ -58,16 +59,17 @@ function safeScreenshot(name) {
 // Pós-condição global: captura screenshot ao final de cada teste
 afterEach(function () {
   const test = this.currentTest
-  const screenshotName = `Validação final - ${test.title}`
+
+  const apiProjeto = Cypress.env('apiProjeto')
+  const apiGrupo = Cypress.env('apiGrupo')
+
+  const pasta = apiProjeto
+    ? `api/${apiProjeto}${apiGrupo ? '/' + apiGrupo : ''}`
+    : 'web'
+
+  const screenshotName =
+    `${pasta}/Validação final - ${test.title}`
+
   cy.then(() => { cy.log(test.state) })
   cy.then(() => { safeScreenshot(screenshotName) })
-})
-
-/** Captura screenshot de etapa para evidência XRay. Nunca falha o teste.
- * @param {string} nomeEtapa - Nome descritivo da etapa
- * @example cy.screenshotEvidencia('Login realizado')
- */
-Cypress.Commands.add('screenshotEvidencia', (nomeEtapa) => {
-  const testTitle = Cypress.currentTest.title
-  safeScreenshot(`${testTitle} - ${nomeEtapa}`)
 })

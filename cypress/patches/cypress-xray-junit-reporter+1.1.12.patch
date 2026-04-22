@@ -1,0 +1,223 @@
+diff --git a/node_modules/cypress-xray-junit-reporter/index.js b/node_modules/cypress-xray-junit-reporter/index.js
+index f662acd..67ce1b1 100644
+--- a/node_modules/cypress-xray-junit-reporter/index.js
++++ b/node_modules/cypress-xray-junit-reporter/index.js
+@@ -249,7 +249,7 @@ function CypressXrayJunitReporter(runner, options) {
+         processTests(suite.tests)
+         processSuites(suite.suites);
+       } else {
+-        throw new Error('Config Error');
++        console.warn(`⚠️ Suite vazia ignorada: ${suite.title}`);
+       }
+ 
+       logMessages.endSuite(wsNum, suite.title)
+@@ -379,18 +379,23 @@ function parseJiraKeyFromConfig(test) {
+   return jiraKey
+ }
+ 
+-function addPropertyScreenshot(screenshot, properties) {
+-  const fileName = screenshot.name
+-  const base64 = screenshot.base64
++/**
++ * Adds all evidence screenshots as a single <property name="testrun_evidence"> with
++ * multiple <item> children — the format XRay requires for multiple attachments.
++ * @param {Array<{name, base64}>} screenshots
++ * @param {Array} properties
++ */
++function addAllEvidences(screenshots, properties) {
++  if (!screenshots || !screenshots.length) return;
++  const items = screenshots.map(s => ({
++    item: [{ _attr: { name: s.name } }, s.base64]
++  }));
+   properties.push({
+-    property: [{
+-      _attr: { name: 'testrun_evidence' }
+-    }, {
+-      item: [{
+-        _attr: { name: fileName }
+-      }, base64]
+-    }]
+-  })
++    property: [
++      { _attr: { name: 'testrun_evidence' } },
++      ...items
++    ]
++  });
+ }
+ 
+ function getErrorMsg(testcase) {
+@@ -422,19 +427,43 @@ function createFailureObject(path) {
+   return { name, base64 };
+ }
+ 
+-function getFailureObject(screenshot, state) {
+-  if (screenshot?.relativeFoldersArray && screenshot?.screenshotsFolder && screenshot?.screenshotName && state !== 'passed') {
++function getLatestAttemptFile(dir, baseName) {
++  if (!fs.existsSync(dir)) return null;
++  const files = fs.readdirSync(dir);
++  // Match exact file OR files with "(attempt N)" suffix: "baseName (attempt N).png"
++  const matching = files.filter(f => {
++    if (f === baseName + '.png') return true;
++    const attemptMatch = f.match(/^(.+) \(attempt \d+\)\.png$/);
++    return attemptMatch && attemptMatch[1] === baseName;
++  });
++  if (!matching.length) return null;
++  // Sort: files with highest attempt number come first; base file (no suffix) treated as attempt 1
++  matching.sort((a, b) => {
++    const aMatch = a.match(/\(attempt (\d+)\)/);
++    const bMatch = b.match(/\(attempt (\d+)\)/);
++    const aNum = aMatch ? Number(aMatch[1]) : 1;
++    const bNum = bMatch ? Number(bMatch[1]) : 1;
++    return bNum - aNum;
++  });
++  return path.join(dir, matching[0]);
++}
++
++function getFailureObject(screenshot) {
++  if (screenshot?.relativeFoldersArray && screenshot?.screenshotsFolder && screenshot?.screenshotName) {
+     const { relativeFoldersArray, screenshotsFolder, screenshotName } = screenshot;
++    const baseName = screenshotName.replace(/\.png$/, '');
+     for (let i = 0; i < relativeFoldersArray.length; i++) {
+-      const pathParts = [screenshotsFolder, ...relativeFoldersArray.slice(i), screenshotName];
+-      const screenshotPath = path.join(...pathParts);
+-      try {
+-        return createFailureObject(screenshotPath);
+-      } catch (error) {
+-        if (error.message.includes('no such file or directory')) {
+-          continue
+-        } else {
+-          throw error;
++      const dir = path.join(screenshotsFolder, ...relativeFoldersArray.slice(i));
++      const latestFile = getLatestAttemptFile(dir, baseName);
++      if (latestFile) {
++        try {
++          return createFailureObject(latestFile);
++        } catch (error) {
++          if (error.message.includes('no such file or directory')) {
++            continue;
++          } else {
++            throw error;
++          }
+         }
+       }
+     }
+@@ -443,6 +472,56 @@ function getFailureObject(screenshot, state) {
+   }
+ }
+ 
++/**
++ * Collects step evidence screenshots for a test:
++ * files named "{testTitle} - {step}.png" in the screenshots folder.
++ * For each unique step name, picks the file from the latest retry attempt.
++ * Returns an array of { name, base64 } objects ready for addPropertyScreenshot.
++ */
++function collectStepEvidence(screenshot, testTitle) {
++  if (!screenshot?.relativeFoldersArray || !screenshot?.screenshotsFolder) return [];
++  const { relativeFoldersArray, screenshotsFolder } = screenshot;
++  const sanitizedTitle = testTitle.replace(/["']/g, '').replace(/[<>:\\/|?*]/g, '').trim();
++  const prefix = sanitizedTitle + ' - ';
++
++  for (let i = 0; i < relativeFoldersArray.length; i++) {
++    const dir = path.join(screenshotsFolder, ...relativeFoldersArray.slice(i));
++    if (!fs.existsSync(dir)) continue;
++    const files = fs.readdirSync(dir);
++
++    // Collect only step files: start with "{testTitle} - " but NOT "Validação final -"
++    const stepFiles = files.filter(f =>
++      f.startsWith(prefix) && f.endsWith('.png') && !f.startsWith('Valida')
++    );
++    if (!stepFiles.length) continue;
++
++    // Group by base step name (strip "(attempt N)" suffix to deduplicate)
++    const stepGroups = {};
++    for (const f of stepFiles) {
++      const attemptMatch = f.match(/^(.+) \(attempt \d+\)\.png$/);
++      const baseName = attemptMatch ? attemptMatch[1] : f.replace(/\.png$/, '');
++      if (!stepGroups[baseName]) stepGroups[baseName] = [];
++      stepGroups[baseName].push(f);
++    }
++
++    const result = [];
++    for (const group of Object.values(stepGroups)) {
++      // Sort descending by attempt number — highest attempt is the latest
++      group.sort((a, b) => {
++        const aM = a.match(/\(attempt (\d+)\)/);
++        const bM = b.match(/\(attempt (\d+)\)/);
++        return (bM ? Number(bM[1]) : 1) - (aM ? Number(aM[1]) : 1);
++      });
++      try {
++        result.push(createFailureObject(path.join(dir, group[0])));
++      } catch (_) { /* skip unreadable file */ }
++    }
++
++    if (result.length) return result;
++  }
++  return [];
++}
++
+ function getBase64(path) {
+   return fs.readFileSync(path, { encoding: 'base64' })
+ }
+@@ -522,13 +601,19 @@ CypressXrayJunitReporter.prototype.getTestcaseData = function (test, err) {
+     }
+   }
+ 
+-  if (attachScreenshot) {
+-    const failureObject = getFailureObject(test.screenshot, test.state, test.title)
+-    if (failureObject) {
+-      addPropertyScreenshot(failureObject, properties)
++  if (attachScreenshot && test.screenshot) {
++    // Collect all evidence: step screenshots first, then the final screenshot
++    const allEvidence = [];
++    const stepEvidence = collectStepEvidence(test.screenshot, test.title);
++    allEvidence.push(...stepEvidence);
++    const finalScreenshot = getFailureObject(test.screenshot);
++    if (finalScreenshot) allEvidence.push(finalScreenshot);
++    // All items go into ONE testrun_evidence property (XRay requires this for multiple files)
++    addAllEvidences(allEvidence, properties);
++    const errMessage = getErrorMsg(testcase);
++    if (errMessage) {
++      addPropertyMessage(errMessage, properties);
+     }
+-    const errMessage = getErrorMsg(testcase)
+-    addPropertyMessage(errMessage, properties)
+   }
+ 
+   if (properties.length) {
+diff --git a/node_modules/cypress-xray-junit-reporter/src/support.js b/node_modules/cypress-xray-junit-reporter/src/support.js
+index fd173f4..1d90826 100644
+--- a/node_modules/cypress-xray-junit-reporter/src/support.js
++++ b/node_modules/cypress-xray-junit-reporter/src/support.js
+@@ -16,21 +16,21 @@ function getRelativeFolderArray(Cypress) {
+     return `${Cypress.spec.relative.replace(/\\/g, path.sep)}`.split(path.sep).slice(2);
+ }
+ 
+-function getScreenshotName(test, runnable) {
+-    return `${addParentsTitle(runnable)} -- ${sanitize(test.title)} (failed)`.slice(0, 250) + '.png';
++function getScreenshotName(test) {
++  const rawName = test.title;
++  const sanitizedName = rawName.replace(/["']/g, '').replace(/[<>:\/|?*]/g, '').trim();
++  return `Validação final - ${sanitizedName}.png`;
+ }
+ 
+ function support(Cypress, cy, afterEach) {
+     Cypress.on('test:after:run', (test, runnable) => {
+-        if (test.state === 'failed' && Cypress.config('screenshotOnRunFailure') === true) {
+-            const screenshotsFolder = Cypress.config('screenshotsFolder').replace(/\\/g, path.sep);
+-            const relativeFoldersArray = getRelativeFolderArray(Cypress);
+-            const screenshotName = getScreenshotName(test, runnable);
+-            test.screenshot = test.screenshot || {}; // Ensure test.screenshot is an object
+-            if (screenshotsFolder) test.screenshot.screenshotsFolder = screenshotsFolder; else throw new Error(`Failed to retrieve screenshotFolder for test ${test.title}`);
+-            if (relativeFoldersArray) test.screenshot.relativeFoldersArray = relativeFoldersArray; else throw new Error(`Failed to build relative screenshot path for test ${test.title}`);
+-            if (screenshotName) test.screenshot.screenshotName = screenshotName; else throw new Error(`Failed to screenshot name for test ${test.title}`);
+-        }
++        const screenshotsFolder = Cypress.config('screenshotsFolder').replace(/\\/g, path.sep);
++        const relativeFoldersArray = getRelativeFolderArray(Cypress);
++        const screenshotName = getScreenshotName(test);
++        test.screenshot = test.screenshot || {}; // Ensure test.screenshot is an object
++        if (screenshotsFolder) test.screenshot.screenshotsFolder = screenshotsFolder; else throw new Error(`Failed to retrieve screenshotFolder for test ${test.title}`);
++        if (relativeFoldersArray) test.screenshot.relativeFoldersArray = relativeFoldersArray; else throw new Error(`Failed to build relative screenshot path for test ${test.title}`);
++        if (screenshotName) test.screenshot.screenshotName = screenshotName; else throw new Error(`Failed to screenshot name for test ${test.title}`);
+     });
+ 
+     if (!Cypress.config().isInteractive && Cypress.config().reporter !== 'spec' && Cypress.config().betterRetries) {

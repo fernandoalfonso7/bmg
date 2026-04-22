@@ -112,10 +112,78 @@ Cypress.Commands.add('validarContrato', (schemaPath, responseBody) => {
    });
 });
 
+Cypress.Commands.add(
+  'validarSchemaResposta',
+  (schemaPath, responseBody, statusCode) => {
+
+    // ✅ Resposta sem body (ex.: 204)
+    if (
+      responseBody === undefined ||
+      responseBody === null ||
+      responseBody === ''
+    ) {
+      cy.log(
+        `ℹStatus ${statusCode} retornado — resposta sem body, schema não validado`
+      )
+      return
+    }
+
+    // ✅ Caso body exista, schema é obrigatório
+    if (!schemaPath) {
+      throw new Error(
+        `❌ Body presente mas nenhum schema informado (status ${statusCode})`
+      )
+    }
+
+    cy.readFile(
+      `cypress/schemas/${schemaPath}`,
+      { log: false }
+    ).then((schema) => {
+      expect(responseBody).to.be.jsonSchema(schema)
+    })
+
+    cy.log(`Schema validado: ${schemaPath}`)
+  }
+)
+
 Cypress.Commands.add('obterDataAtual', () => {
    const dataAtual = new Date()
    const ano = dataAtual.getFullYear()
    const mes = (dataAtual.getMonth() + 1).toString().padStart(2,'0')
    const dia = dataAtual.getDate().toString().padStart(2,'0')
    return `${dia}/${mes}/${ano}`
+})
+
+
+ // Gera um novo token CEAT.
+Cypress.Commands.add('gerarTokenCeat', () => {
+  const baseUrl = Cypress.env('url').ceatApi
+  const authEndpoint = Cypress.env('ceat').authEndpoint
+  const basicAuth = Cypress.env('ceat_basic_auth')
+
+  return cy.request({
+    method: 'POST',
+    url: `${baseUrl}${authEndpoint}`,
+    headers: {
+      'Authorization': `Basic ${basicAuth}`,
+      'Content-Type': 'application/json'
+    },
+    failOnStatusCode: false
+  }).then((response) => {
+
+    console.log('CEAT AUTH RESPONSE:', response)
+
+    expect(
+      response.status,
+      `Falha ao gerar token CEAT | Body: ${JSON.stringify(response.body)}`
+    ).to.eq(200)
+
+    expect(
+      response.body?.accessToken,
+      'AccessToken não retornado pela API CEAT'
+    ).to.exist
+
+    Cypress.env('authTokenCeat', response.body.accessToken)
+    cy.log('Token CEAT gerado com sucesso')
+  })
 })

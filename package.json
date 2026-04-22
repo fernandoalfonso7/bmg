@@ -12,13 +12,13 @@
     "open": "cypress open"
   },
   "devDependencies": {
-    "@cypress/grep": "^5.0.0",
+    "@cypress/grep": "^5.1.0",
     "@faker-js/faker": "^8.4.1",
     "axios": "^1.9.0",
     "chai-json-schema": "^1.5.1",
     "chai-json-schema-ajv": "^5.2.4",
     "cpf-cnpj-validator": "^1.0.3",
-    "cypress": "13.6.6",
+    "cypress": "^13.6.6",
     "cypress-iframe": "^1.0.1",
     "cypress-plugin-api": "^2.11.2",
     "cypress-xpath": "^2.0.1",
