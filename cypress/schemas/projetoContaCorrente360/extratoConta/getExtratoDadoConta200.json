@@ -1,0 +1,138 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Generated schema for Root",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "contaCorrente": {
+          "type": "object",
+          "properties": {
+            "tipoContaCorrente": {
+              "type": "number"
+            },
+            "descricaoTipoConta": {
+              "type": "string"
+            },
+            "descricaoCategoria": {
+              "type": "string"
+            },
+            "situacaoContaCorrente": {
+              "type": "string"
+            },
+            "titular": {
+              "type": "object",
+              "properties": {
+                "nome": {
+                  "type": "string"
+                },
+                "cpfCnpjFormatado": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "nome",
+                "cpfCnpjFormatado"
+              ]
+            },
+            "saldoDisponivel": {
+              "type": "number"
+            },
+            "saldoDisponivelDme1": {
+              "type": "number"
+            },
+            "saldoTotalDme1": {
+              "type": "number"
+            },
+            "saldoProvisionado": {
+              "type": "number"
+            },
+            "saldoTotal": {
+              "type": "number"
+            },
+            "dataVencimentoContrato": {
+              "type": "string"
+            },
+            "limiteCredito": {
+              "type": "number"
+            },
+            "saldoVinculado": {
+              "type": "number"
+            },
+            "saldoBloqueado": {
+              "type": "number"
+            },
+            "encargoEfetivo": {
+              "type": "number"
+            },
+            "iofDefinitivo": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "tipoContaCorrente",
+            "descricaoTipoConta",
+            "descricaoCategoria",
+            "situacaoContaCorrente",
+            "titular",
+            "saldoDisponivel",
+            "saldoDisponivelDme1",
+            "saldoTotalDme1",
+            "saldoProvisionado",
+            "saldoTotal",
+            "dataVencimentoContrato",
+            "limiteCredito",
+            "saldoVinculado",
+            "saldoBloqueado",
+            "encargoEfetivo",
+            "iofDefinitivo"
+          ]
+        },
+        "numeroNBNIT": {
+          "type": "string"
+        },
+        "valorUltimoLancamentoINSS": {
+          "type": "number"
+        },
+        "valorTotalAProcessar": {
+          "type": "number"
+        },
+        "lancamentos": {
+          "type": "array",
+          "items": {}
+        },
+        "paginaAtual": {
+          "type": "number"
+        },
+        "totalPaginas": {
+          "type": "number"
+        },
+        "totalRegistros": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "contaCorrente",
+        "numeroNBNIT",
+        "valorUltimoLancamentoINSS",
+        "valorTotalAProcessar",
+        "lancamentos",
+        "paginaAtual",
+        "totalPaginas",
+        "totalRegistros"
+      ]
+    },
+    "code": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "success",
+    "data",
+    "code"
+  ]
+}

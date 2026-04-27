@@ -1,4 +1,4 @@
-// @testExecutionKey=CEAT-0001
+// @testExecutionKey=SOCT-3619
 
 import { contasRoutes }
   from '../../../../routes/projetoContaCorrente360/contas.routes'
@@ -8,7 +8,7 @@ import { buscarContasPorCpfParams }
 
 describe('CEAT - Conta Corrente 360', () => {
 
-  describe('Grupo: Contas', () => {
+  context('Grupo: Contas', () => {
 
     before(() => {
       cy.gerarTokenCeat()
@@ -20,10 +20,8 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('apiGrupo', 'contas')
     })
 
-    it(
-      'CT01 - Buscar contas por CPF existente retorna 200',
-      { tags: ['@api', '@ceat', '@contas'] },
-      () => {
+    it('CT01 - Buscar contas por CPF existente retorna 200',{ jirakey: 'SOCT-3615', 
+      tags: ['@api', '@ceat','@contaCorrente360', '@contas', "@smoke"] }, () => {
 
         cy.requestGlobal(
           'GET',
@@ -45,13 +43,10 @@ describe('CEAT - Conta Corrente 360', () => {
           expect(response.body.success).to.eq(true)
           expect(response.body.data.contas).to.be.an('array')
         })
-      }
-    )
+      })
 
-    it(
-      'CT02 - Buscar contas por CPF inexistente retorna 204',
-      { tags: ['@api', '@ceat', '@contas'] },
-      () => {
+    it('CT02 - Buscar contas por CPF inexistente retorna 204', { jirakey: 'SOCT-3617', 
+      tags: ['@api', '@ceat', '@contas'] }, () => {
 
         cy.requestGlobal(
           'GET',
@@ -73,13 +68,10 @@ describe('CEAT - Conta Corrente 360', () => {
 
           expect(response.body).to.be.oneOf(['', null, undefined])
         })
-      }
-    )
+      })
 
-    it(
-      'CT03 - Buscar contas por CPF inválido retorna erro 400',
-      { tags: ['@api', '@ceat', '@contas'] },
-      () => {
+    it('CT03 - Buscar contas por CPF inválido retorna erro 400', { jirakey: 'SOCT-3618', 
+      tags: ['@api', '@ceat', '@contas'] }, () => {
 
         cy.requestGlobal(
           'GET',
@@ -103,7 +95,6 @@ describe('CEAT - Conta Corrente 360', () => {
             { key: 'cpf', message: 'CPF invalido.' }
           ])
         })
-      }
-    )
+      })
   })
 })

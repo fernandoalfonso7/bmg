@@ -21,8 +21,7 @@ describe('CEAT - Conta Corrente 360', () => {
       queryParams = null
     })
 
-    it(
-      'CT01 - Consultar histórico de pacotes com agência e conta válidas retorna sucesso 200',
+    it('CT01 - Consultar histórico de pacotes com agência e conta válidas retorna sucesso 200',
       { tags: ['@api', '@ceat', '@contas-pacotes'] },
       () => {
 
@@ -80,8 +79,7 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it(
-      'CT02 - Consultar histórico de pacotes com agência e conta não localizadas retorna erro 404',
+    it('CT02 - Consultar histórico de pacotes com agência e conta não localizadas retorna erro 404',
       { tags: ['@api', '@ceat', '@contas-pacotes'] },
       () => {
 
@@ -127,8 +125,7 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it(
-      'CT03 - Consultar histórico de pacotes sem informar agência e conta retorna erro 400',
+    it('CT03 - Consultar histórico de pacotes sem informar agência e conta retorna erro 400',
       { tags: ['@api', '@ceat', '@contas-pacotes'] },
       () => {
 
@@ -164,8 +161,7 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it(
-      'CT04 - Consultar histórico de pacotes com agência informada e conta não informada retorna erro 400',
+    it('CT04 - Consultar histórico de pacotes com agência informada e conta não informada retorna erro 400',
       { tags: ['@api', '@ceat', '@contas-pacotes'] },
       () => {
 
@@ -200,8 +196,7 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it(
-      'CT05 - Consultar histórico de pacotes com agência não informada e conta informada retorna erro 400',
+    it('CT05 - Consultar histórico de pacotes com agência não informada e conta informada retorna erro 400',
       { tags: ['@api', '@ceat', '@contas-pacotes'] },
       () => {
 
