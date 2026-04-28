@@ -1,0 +1,198 @@
+// @testExecutionKey=
+
+import { contasRoutes }
+  from '../../../../routes/projetoContaCorrente360/contas.routes'
+
+import { buscarBloqueioContasAgCcParams }
+  from '../../../../support/data/projetoContaCorrente360/contas/buscarBloqueioContasAgCc.data'
+
+describe('CEAT - Conta Corrente 360', () => {
+
+  context('Grupo: Contas', () => {
+
+    before(() => {
+      cy.gerarTokenCeat()
+    })
+
+    beforeEach(() => {
+      Cypress.env('tipoTeste', 'api')
+      Cypress.env('apiProjeto', 'projetoContaCorrente360')
+      Cypress.env('apiGrupo', 'contas')
+    })
+
+    it('CT01 - Buscar bloqueio de conta por agência e conta retorna 200',
+      { jirakey: '',
+        tags: ['@api', '@ceat','@contaCorrente360', '@contas', '@smoke']
+      },
+      () => {
+
+        cy.requestGlobal(
+          'GET',
+          Cypress.env('url').ceat.projetoContaCorrente360,
+          contasRoutes.buscarBloqueioContasAgCc,
+          {
+            qs: buscarBloqueioContasAgCcParams.contaComBloqueio,
+            auth: { bearer: Cypress.env('authTokenCeat') }
+          }
+        ).then((response) => {
+
+          cy.validarStatusCode(response, 200)
+
+          cy.validarSchemaResposta(
+            'projetoContaCorrente360/contas/getBloqueioConta200.json',
+            response.body
+          )
+
+          expect(response.body.success).to.eq(true)
+          expect(response.body.code).to.eq(200)
+
+          expect(response.body.data).to.be.an('array')
+          expect(response.body.data.length).to.be.greaterThan(0)
+
+          response.body.data.forEach((bloqueio) => {
+            expect(bloqueio).to.have.property('id')
+            expect(bloqueio).to.have.property('dataInicio')
+            expect(bloqueio).to.have.property('dataFim')
+            expect(bloqueio).to.have.property('motivoBloqueio')
+            expect(bloqueio).to.have.property('descricao')
+            expect(bloqueio.bloqueiaDebito).to.be.oneOf(['S', 'N'])
+            expect(bloqueio.bloqueiaCredito).to.be.oneOf(['S', 'N'])
+          })
+        })
+      }
+    )
+
+    it('CT02 - Buscar bloqueio de conta sem registros retorna 204',
+      { jirakey: 'SOCT-3620',
+        tags: ['@api', '@ceat', '@contas']
+      }, () => {
+
+        cy.requestGlobal(
+          'GET',
+          Cypress.env('url').ceat.projetoContaCorrente360,
+          contasRoutes.buscarBloqueioContasAgCc,
+          {
+            qs: buscarBloqueioContasAgCcParams.contaSemBloqueio,
+            auth: { bearer: Cypress.env('authTokenCeat') }
+          }
+        ).then((response) => {
+
+          cy.validarStatusCode(response, 204)
+
+          cy.validarSchemaResposta(
+            null,
+            response.body,
+            response.status
+          )
+
+          expect(response.body).to.be.oneOf(['', null, undefined])
+        })
+      }
+    )
+
+    it('CT03 - Buscar bloqueio de conta com agência igual a 0 retorna 400',
+      { jirakey: '', tags: ['@api', '@ceat', '@contas'] },
+      () => {
+
+        cy.requestGlobal(
+          'GET',
+          Cypress.env('url').ceat.projetoContaCorrente360,
+          contasRoutes.buscarBloqueioContasAgCc,
+          {
+            qs: buscarBloqueioContasAgCcParams.agenciaZero,
+            auth: { bearer: Cypress.env('authTokenCeat') },
+            failOnStatusCode: false
+          }
+        ).then((response) => {
+
+          cy.validarStatusCode(response, 400)
+
+          cy.validarSchemaResposta(
+            'projetoContaCorrente360/contas/getBloqueioConta400.json',
+            response.body
+          )
+
+          cy.validarErro400Padrao(response, [
+            {
+              key: 'agencia',
+              type: 1,
+              message: 'Agência deve ser maior que 0.'
+            }
+          ])
+        })
+      }
+    )
+
+    it('CT04 - Buscar bloqueio de conta com agência com mais de 2 dígitos retorna 400',
+      { jirakey: '', tags: ['@api', '@ceat', '@contas'] },
+      () => {
+
+        cy.requestGlobal(
+          'GET',
+          Cypress.env('url').ceat.projetoContaCorrente360,
+          contasRoutes.buscarBloqueioContasAgCc,
+          {
+            qs: buscarBloqueioContasAgCcParams.agenciaTresDigitos,
+            auth: { bearer: Cypress.env('authTokenCeat') },
+            failOnStatusCode: false
+          }
+        ).then((response) => {
+
+          cy.validarStatusCode(response, 400)
+
+          cy.validarSchemaResposta(
+            'projetoContaCorrente360/contas/getBloqueioConta400.json',
+            response.body
+          )
+
+          cy.validarErro400Padrao(response, [
+            {
+              key: 'agencia',
+              type: 1,
+              message: 'Agência deve ter no máximo 2 dígitos (1 a 99).'
+            }
+          ])
+        })
+      }
+    )
+
+    it('CT05 - Buscar bloqueio de conta com período inicial e final inválidos retorna 400',
+      { jirakey: '', tags: ['@api', '@ceat', '@contas'] },
+      () => {
+
+        cy.requestGlobal(
+          'GET',
+          Cypress.env('url').ceat.projetoContaCorrente360,
+          contasRoutes.buscarBloqueioContasAgCc,
+          {
+            qs: buscarBloqueioContasAgCcParams.periodoInvalido,
+            auth: { bearer: Cypress.env('authTokenCeat') },
+            failOnStatusCode: false
+          }
+        ).then((response) => {
+
+          cy.validarStatusCode(response, 400)
+
+          cy.validarSchemaResposta(
+            'projetoContaCorrente360/contas/getBloqueioConta400.json',
+            response.body
+          )
+
+          cy.validarErro400Padrao(response, [
+            {
+              key: 'PeriodoFinal',
+              type: 'Business',
+              message: "The value '2026-04-' is not valid for PeriodoFinal."
+            },
+            {
+              key: 'PeriodoInicial',
+              type: 'Business',
+              message: "The value '2026-01-' is not valid for PeriodoInicial."
+            }
+          ])
+        })
+      }
+    )
+
+  })
+})
