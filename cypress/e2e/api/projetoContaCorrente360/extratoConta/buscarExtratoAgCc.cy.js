@@ -16,7 +16,6 @@ import { validarExtratoSaldo }
 import { validarExtratoLancamentos }
   from '../../../../support/validators/projetoContaCorrente360/extratoConta/validarExtratoLancamentos'
 
-
 describe('CEAT - Conta Corrente 360', () => {
 
   describe('Grupo: Extrato-Conta | Consultar Extrato', () => {
@@ -40,16 +39,7 @@ describe('CEAT - Conta Corrente 360', () => {
         ...consultaExtratoLancamentosParams.apenasObrigatorios
       }
 
-      const rota = extratoContaRoutes.consultarExtratoPorAgenciaConta
-        .replace('{Agencia}', queryParams.agencia)
-        .replace('{Conta}', queryParams.conta)
-
-      const { agencia, conta, ...filtrosQuery } = queryParams
-
-      cy.requestGlobal('GET', Cypress.env('url').ceat.projetoContaCorrente360, rota, {
-        qs: filtrosQuery,
-        auth: { bearer: Cypress.env('authTokenCeat') }
-      }).then((response) => {
+      executarRequest(queryParams).then((response) => {
 
         cy.validarStatusCode(response, 200)
         cy.validarSchemaResposta(
@@ -66,23 +56,16 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT02 - Extrato Completo - parâmetros obrigatórios + tipo Débito - retorna 200', () => {
 
-      queryParams = {
+      executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
         ...consultaExtratoLancamentosParams.tipoDebito
-      }
-
-      const rota = extratoContaRoutes.consultarExtratoPorAgenciaConta
-        .replace('{Agencia}', queryParams.agencia)
-        .replace('{Conta}', queryParams.conta)
-
-      const { agencia, conta, ...filtrosQuery } = queryParams
-
-      cy.requestGlobal('GET', Cypress.env('url').ceat.projetoContaCorrente360, rota, {
-        qs: filtrosQuery,
-        auth: { bearer: Cypress.env('authTokenCeat') }
       }).then((response) => {
 
         cy.validarStatusCode(response, 200)
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/getExtratoCompleto200.json',
+          response.body
+        )
 
         const data = response.body.data
         validarExtratoCompleto(data)
@@ -95,23 +78,16 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT03 - Extrato Completo - parâmetros obrigatórios + tipo Crédito - retorna 200', () => {
 
-      queryParams = {
+      executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
         ...consultaExtratoLancamentosParams.tipoCredito
-      }
-
-      const rota = extratoContaRoutes.consultarExtratoPorAgenciaConta
-        .replace('{Agencia}', queryParams.agencia)
-        .replace('{Conta}', queryParams.conta)
-
-      const { agencia, conta, ...filtrosQuery } = queryParams
-
-      cy.requestGlobal('GET', Cypress.env('url').ceat.projetoContaCorrente360, rota, {
-        qs: filtrosQuery,
-        auth: { bearer: Cypress.env('authTokenCeat') }
       }).then((response) => {
 
         cy.validarStatusCode(response, 200)
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/getExtratoCompleto200.json',
+          response.body
+        )
 
         const data = response.body.data
         validarExtratoCompleto(data)
@@ -124,12 +100,17 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT04 - Extrato Completo - parâmetros obrigatórios + paginação valida - retorna 200', () => {
 
-      queryParams = {
+      executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
         ...consultaExtratoLancamentosParams.paginaNumeroUm
-      }
+      }).then((response) => {
 
-      executarRequest(queryParams).then((response) => {
+        cy.validarStatusCode(response, 200)
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/getExtratoCompleto200.json',
+          response.body
+        )
+
         expect(response.body.data.paginaAtual).to.eq(1)
       })
     })
@@ -142,18 +123,29 @@ describe('CEAT - Conta Corrente 360', () => {
       }
 
       executarRequest(queryParams).then((response) => {
+
+        cy.validarStatusCode(response, 200)
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/getExtratoCompleto200.json',
+          response.body
+        )
+
         expect(response.body.data.lancamentos.length).to.be.at.most(queryParams.tamanho)
       })
     })
 
     it('CT06 - Extrato Completo - parâmetros obrigatórios + ordenação ascendente - retorna 200', () => {
 
-      queryParams = {
+      executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
         ...consultaExtratoLancamentosParams.ordenacaoAsc
-      }
+      }).then((response) => {
 
-      executarRequest(queryParams).then((response) => {
+        cy.validarStatusCode(response, 200)
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/getExtratoCompleto200.json',
+          response.body
+        )
 
         const l = response.body.data.lancamentos
 
@@ -166,12 +158,16 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT07 - Extrato Completo - parâmetros obrigatórios + ordenação descendente - retorna 200', () => {
 
-      queryParams = {
+      executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
         ...consultaExtratoLancamentosParams.ordenacaoDesc
-      }
+      }).then((response) => {
 
-      executarRequest(queryParams).then((response) => {
+        cy.validarStatusCode(response, 200)
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/getExtratoCompleto200.json',
+          response.body
+        )
 
         const l = response.body.data.lancamentos
 
@@ -187,7 +183,14 @@ describe('CEAT - Conta Corrente 360', () => {
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
         ...consultaExtratoLancamentosParams.camposRetornoDadosConta
-      }).then((res) => validarExtratoDadosConta(res.body.data))
+      }).then((res) => {
+        cy.validarStatusCode(res, 200)       
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/getExtratoDadoConta200.json',
+          res.body
+        )
+        validarExtratoDadosConta(res.body.data)
+      })
     })
 
     it('CT09 - Extrato Saldo - parâmetros obrigatórios + campo-Retorno Saldo - retorna 200', () => {
@@ -195,7 +198,14 @@ describe('CEAT - Conta Corrente 360', () => {
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
         ...consultaExtratoLancamentosParams.camposRetornoSaldo
-      }).then((res) => validarExtratoSaldo(res.body.data))
+      }).then((res) => {
+        cy.validarStatusCode(res, 200)
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/getExtratoSaldo200.json',
+          res.body
+        )
+        validarExtratoSaldo(res.body.data)
+      })
     })
 
     it('CT10 - Extrato Lancamento - parâmetros obrigatórios + campo-Retorno Lancamento - retorna 200', () => {
@@ -203,7 +213,14 @@ describe('CEAT - Conta Corrente 360', () => {
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
         ...consultaExtratoLancamentosParams.camposRetornoLancamentos
-      }).then((res) => validarExtratoLancamentos(res.body.data))
+      }).then((res) => {
+        cy.validarStatusCode(res, 200)
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/getExtratoLancamentos200.json',
+          res.body
+        )
+        validarExtratoLancamentos(res.body.data)
+      })
     })
 
     it('CT11 - Extrato Completo - validar agencia = 0 - retorna 400', () => {
@@ -216,6 +233,11 @@ describe('CEAT - Conta Corrente 360', () => {
         cy.validarErro400Padrao(response, [
           { key: 'Agencia', messages: ['Agência é obrigatório', 'Agência deve ser maior que zero'] }
         ])
+
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/erroPadrao400.json',
+          response.body
+        )
       })
     })
 
@@ -230,6 +252,11 @@ describe('CEAT - Conta Corrente 360', () => {
           { key: 'PeriodoInicial', messages: ['not valid'] },
           { key: 'PeriodoFinal', messages: ['not valid'] }
         ])
+
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/erroPadrao400.json',
+          response.body
+        )
       })
     })
 
@@ -243,6 +270,11 @@ describe('CEAT - Conta Corrente 360', () => {
         cy.validarErro400Padrao(response, [
           { key: 'Numero', messages: ['Numero deve ser maior que zero.'] }
         ])
+
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/erroPadrao400.json',
+          response.body
+        )
       })
     })
 
@@ -252,6 +284,12 @@ describe('CEAT - Conta Corrente 360', () => {
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
         ...consultaExtratoLancamentosParams.paginaSemLancamentos
       }).then((response) => {
+
+        cy.validarStatusCode(response, 200)
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/getExtratoCompleto200.json',
+          response.body
+        )
 
         expect(response.body.data.lancamentos).to.be.empty
       })
@@ -267,6 +305,11 @@ describe('CEAT - Conta Corrente 360', () => {
         cy.validarErro400Padrao(response, [
           { key: 'Tamanho', messages: ['Tamanho da página deve ser maior que zero.'] }
         ])
+
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/erroPadrao400.json',
+          response.body
+        )
       })
     })
 
@@ -280,6 +323,11 @@ describe('CEAT - Conta Corrente 360', () => {
         cy.validarErro400Padrao(response, [
           { key: 'Tamanho', messages: ['O tamanho máximo da pagina é 50.'] }
         ])
+
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/extratoConta/erroPadrao400.json',
+          response.body
+        )
       })
     })
 
