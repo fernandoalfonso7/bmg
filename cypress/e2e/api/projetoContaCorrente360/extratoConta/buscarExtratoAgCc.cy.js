@@ -223,7 +223,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT11 - Extrato Completo - validar agencia = 0 - retorna 400', () => {
+    it('CT11 - Validação de Retornos - validar agencia = 0 - retorna 400', () => {
 
       executarRequest(
         consultaExtratoLancamentosParams.agenciaZero,
@@ -241,7 +241,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT12 - Extrato Completo - validar periodo com formato inválido - retorna 400', () => {
+    it('CT12 - Validação de Retornos - validar periodo com formato inválido - retorna 400', () => {
 
       executarRequest(
         consultaExtratoLancamentosParams.periodoInvalidoFormato,
@@ -260,7 +260,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT13 - Extrato Completo - parâmetros obrigatórios + numero = 0 - retorna 400', () => {
+    it('CT13 - Validação de Retornos - parâmetros obrigatórios + numero = 0 - retorna 400', () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -278,7 +278,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT14 - Extrato Completo - parâmetros obrigatórios + numero sem registros - retorna lista vazia', () => {
+    it('CT14 - Validação de Retornos - parâmetros obrigatórios + numero sem registros - retorna lista vazia', () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -295,7 +295,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT15 - Extrato Completo - parâmetros obrigatórios + tamanho = 0 - retorna 400', () => {
+    it('CT15 - Validação de Retornos - parâmetros obrigatórios + tamanho = 0 - retorna 400', () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -313,7 +313,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT16 - Extrato Completo - parâmetros obrigatórios + tamanho acima do limite - retorna 400', () => {
+    it('CT16 - Validação de Retornos - parâmetros obrigatórios + tamanho acima do limite - retorna 400', () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -331,7 +331,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT17 - Extrato Completo - agencia + conta inexistente - retorna 204', () => {
+    it('CT17 - Validação de Retornos - agencia + conta inexistente - retorna 204', () => {
 
       executarRequest(
         consultaExtratoLancamentosParams.contaInexistente,
