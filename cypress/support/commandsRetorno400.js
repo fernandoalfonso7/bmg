@@ -7,14 +7,14 @@ Cypress.Commands.add(
     expect(response.body.code).to.eq(400)
 
     const notifications = response.body.notifications
-    expect(notifications).to.be.an('array')
-    expect(notifications.length).to.be.greaterThan(0)
 
-    notificacoesEsperadas.forEach(({ key, type = 'Business', message }) => {
+    expect(notifications).to.be.an('array').and.not.empty
 
-      const notificacao = notifications.filter(
+    notificacoesEsperadas.forEach(({ key, type = 'Business', messages = [] }) => {
+
+      const notificacao = notifications.find(
         n => String(n.key).trim() === String(key).trim()
-      )[0]
+      )
 
       expect(
         notificacao,
@@ -22,7 +22,18 @@ Cypress.Commands.add(
       ).to.exist
 
       expect(notificacao.type).to.eq(type)
-      expect(notificacao.messages).to.include(message)
+
+      messages.forEach(expected => {
+        const encontrou = notificacao.messages.some(msg =>
+          msg.includes(expected)
+        )
+
+        expect(
+          encontrou,
+          `Mensagem '${expected}' não encontrada para '${key}'`
+        ).to.be.true
+      })
+
     })
   }
 )

@@ -20,7 +20,7 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('apiGrupo', 'contas')
     })
 
-    it('CT01 - Buscar bloqueio de conta por agência e conta retorna 200',
+    it('CT01 - Buscar bloqueio de conta por agência e conta - retorna 200',
       { jirakey: '',
         tags: ['@api', '@ceat','@contaCorrente360', '@contas', '@smoke']
       },
@@ -62,8 +62,8 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it('CT02 - Buscar bloqueio de conta sem registros retorna 204',
-      { jirakey: 'SOCT-3620',
+    it('CT02 - Buscar bloqueio de conta sem registros - retorna 204',
+      { jirakey: '',
         tags: ['@api', '@ceat', '@contas']
       }, () => {
 
@@ -90,7 +90,7 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it('CT03 - Buscar bloqueio de conta com agência igual a 0 retorna 400',
+    it('CT03 - Buscar bloqueio de conta com agência igual a 0 - retorna 400',
       { jirakey: '', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
@@ -123,7 +123,7 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it('CT04 - Buscar bloqueio de conta com agência com mais de 2 dígitos retorna 400',
+    it('CT04 - Buscar bloqueio de conta com agência com mais de 2 dígitos - retorna 400',
       { jirakey: '', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
@@ -156,7 +156,7 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it('CT05 - Buscar bloqueio de conta com período inicial e final inválidos retorna 400',
+    it('CT05 - Buscar bloqueio de conta com período inicial e final inválidos - retorna 400',
       { jirakey: '', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
