@@ -35,7 +35,9 @@ describe('CEAT - Conta Corrente 360', () => {
       queryParams = null
     })
 
-    it('CT01 - Extrato Completo - parâmetros obrigatórios + tipo Default - retorna 200', () => {
+    it('CT01 - Extrato Completo - parâmetros obrigatórios + tipo Default - retorna 200',
+      { jirakey: 'SSOCT-3746', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       queryParams = {
         ...consultaExtratoLancamentosParams.apenasObrigatorios
@@ -56,7 +58,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT02 - Extrato Completo - parâmetros obrigatórios + tipo Débito - retorna 200', () => {
+    it('CT02 - Extrato Completo - parâmetros obrigatórios + tipo Débito - retorna 200',
+      { jirakey: 'SOCT-3747', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -78,7 +82,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT03 - Extrato Completo - parâmetros obrigatórios + tipo Crédito - retorna 200', () => {
+    it('CT03 - Extrato Completo - parâmetros obrigatórios + tipo Crédito - retorna 200',
+      { jirakey: 'SOCT-3748', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -100,7 +106,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT04 - Extrato Completo - parâmetros obrigatórios + paginação valida - retorna 200', () => {
+    it('CT04 - Extrato Completo - parâmetros obrigatórios + paginação valida - retorna 200',
+      { jirakey: 'SOCT-3749', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -117,7 +125,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT05 - Extrato Completo - parâmetros obrigatórios + tamanho valido - retorna 200', () => {
+    it('CT05 - Extrato Completo - parâmetros obrigatórios + tamanho valido - retorna 200',
+      { jirakey: 'SOCT-3750', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       queryParams = {
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -136,7 +146,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT06 - Extrato Completo - parâmetros obrigatórios + ordenação ascendente - retorna 200', () => {
+    it('CT06 - Extrato Completo - parâmetros obrigatórios + ordenação ascendente - retorna 200',
+      { jirakey: 'SOCT-3751', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -158,7 +170,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT07 - Extrato Completo - parâmetros obrigatórios + ordenação descendente - retorna 200', () => {
+    it('CT07 - Extrato Completo - parâmetros obrigatórios + ordenação descendente - retorna 200',
+      { jirakey: 'SOCT-3752', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -180,7 +194,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT08 - Extrato DadosConta - parâmetros obrigatórios + campo-Retorno DadosConta - retorna 200', () => {
+    it('CT08 - Extrato DadosConta - parâmetros obrigatórios + campo-Retorno DadosConta - retorna 200',
+      { jirakey: 'SOCT-3753', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -195,7 +211,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT09 - Extrato Saldo - parâmetros obrigatórios + campo-Retorno Saldo - retorna 200', () => {
+    it('CT09 - Extrato Saldo - parâmetros obrigatórios + campo-Retorno Saldo - retorna 200',
+      { jirakey: 'SOCT-3754', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -210,7 +228,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT10 - Extrato Lancamento - parâmetros obrigatórios + campo-Retorno Lancamento - retorna 200', () => {
+    it('CT10 - Extrato Lancamento - parâmetros obrigatórios + campo-Retorno Lancamento - retorna 200',
+      { jirakey: 'SOCT-3755', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -225,7 +245,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT11 - Validação de Retornos - validar agencia = 0 - retorna 400', () => {
+    it('CT11 - Validação de Retornos - validar agencia = 0 - retorna 400',
+      { jirakey: 'SOCT-3756', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest(
         consultaExtratoLancamentosParams.agenciaZero,
@@ -243,7 +265,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT12 - Validação de Retornos - validar periodo com formato inválido - retorna 400', () => {
+    it('CT12 - Validação de Retornos - validar periodo com formato inválido - retorna 400',
+      { jirakey: 'SOCT-3757', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest(
         consultaExtratoLancamentosParams.periodoInvalidoFormato,
@@ -262,7 +286,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT13 - Validação de Retornos - parâmetros obrigatórios + numero = 0 - retorna 400', () => {
+    it('CT13 - Validação de Retornos - parâmetros obrigatórios + numero = 0 - retorna 400',
+      { jirakey: 'SOCT-3758', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -280,7 +306,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT14 - Validação de Retornos - parâmetros obrigatórios + numero sem registros - retorna lista vazia', () => {
+    it('CT14 - Validação de Retornos - parâmetros obrigatórios + numero sem registros - retorna 200 - lista vazia',
+      { jirakey: 'SOCT-3759', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -297,7 +325,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT15 - Validação de Retornos - parâmetros obrigatórios + tamanho = 0 - retorna 400', () => {
+    it('CT15 - Validação de Retornos - parâmetros obrigatórios + tamanho = 0 - retorna 400',
+      { jirakey: 'SOCT-3760', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -315,7 +345,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT16 - Validação de Retornos - parâmetros obrigatórios + tamanho acima do limite - retorna 400', () => {
+    it('CT16 - Validação de Retornos - parâmetros obrigatórios + tamanho acima do limite - retorna 400',
+      { jirakey: 'SOCT-3761', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest({
         ...consultaExtratoLancamentosParams.apenasObrigatorios,
@@ -333,7 +365,9 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT17 - Validação de Retornos - agencia + conta inexistente - retorna 204', () => {
+    it('CT17 - Validação de Retornos - agencia + conta inexistente - retorna 204',
+      { jirakey: 'SOCT-3762', tags: ['@api', '@ceat', '@extrato'] },
+      () => {
 
       executarRequest(
         consultaExtratoLancamentosParams.contaInexistente,

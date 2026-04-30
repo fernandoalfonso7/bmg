@@ -20,7 +20,7 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('apiGrupo', 'contas')
     })
 
-    it('CT01 - Buscar contas por CPF existente retorna 200',{ jirakey: 'SOCT-3615', 
+    it('CT01 - Buscar contas por CPF existente - retorna 200',{ jirakey: 'SOCT-3615', 
       tags: ['@api', '@ceat','@contaCorrente360', '@contas', "@smoke"] }, () => {
 
         cy.requestGlobal(
@@ -45,7 +45,7 @@ describe('CEAT - Conta Corrente 360', () => {
         })
       })
 
-    it('CT02 - Buscar contas por CPF inexistente retorna 204', { jirakey: 'SOCT-3617', 
+    it('CT02 - Buscar contas por CPF inexistente - retorna 204', { jirakey: 'SOCT-3617', 
       tags: ['@api', '@ceat', '@contas'] }, () => {
 
         cy.requestGlobal(
@@ -70,7 +70,7 @@ describe('CEAT - Conta Corrente 360', () => {
         })
       })
 
-    it('CT03 - Buscar contas por CPF inválido retorna erro 400', { jirakey: 'SOCT-3618', 
+    it('CT03 - Buscar contas por CPF inválido - retorna erro 400', { jirakey: 'SOCT-3618', 
       tags: ['@api', '@ceat', '@contas'] }, () => {
 
         cy.requestGlobal(

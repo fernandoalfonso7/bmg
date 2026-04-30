@@ -21,7 +21,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT01 - Buscar bloqueio de conta por agência e conta - retorna 200',
-      { jirakey: '',
+      { jirakey: 'SOCT-3729',
         tags: ['@api', '@ceat','@contaCorrente360', '@contas', '@smoke']
       },
       () => {
@@ -63,7 +63,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT02 - Buscar bloqueio de conta sem registros - retorna 204',
-      { jirakey: '',
+      { jirakey: 'SOCT-3730',
         tags: ['@api', '@ceat', '@contas']
       }, () => {
 
@@ -91,7 +91,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT03 - Buscar bloqueio de conta com agência igual a 0 - retorna 400',
-      { jirakey: '', tags: ['@api', '@ceat', '@contas'] },
+      { jirakey: 'SOCT-3731', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         cy.requestGlobal(
@@ -124,7 +124,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT04 - Buscar bloqueio de conta com agência com mais de 2 dígitos - retorna 400',
-      { jirakey: '', tags: ['@api', '@ceat', '@contas'] },
+      { jirakey: 'SOCT-3732', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         cy.requestGlobal(
@@ -157,7 +157,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT05 - Buscar bloqueio de conta com período inicial e final inválidos - retorna 400',
-      { jirakey: '', tags: ['@api', '@ceat', '@contas'] },
+      { jirakey: 'SOCT-3733', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         cy.requestGlobal(

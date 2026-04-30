@@ -23,8 +23,8 @@ describe('CEAT - Conta Corrente 360', () => {
       queryParams = null
     })
 
-    it('CT01 - Consultar pacotes com agência e conta válidas retorna sucesso 200',
-      { tags: ['@api', '@ceat', '@contas-pacotes'] },
+    it('CT01 - Consultar pacotes com agência e conta válidas - retorna sucesso 200',
+      { jirakey: 'SOCT-3734', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasConsultarPacotesParams.validos }
@@ -65,8 +65,8 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
 
-    it('CT02 - Consultar pacotes com agência e conta não localizadas retorna erro 404',
-      { tags: ['@api', '@ceat', '@contas-pacotes'] },
+    it('CT02 - Consultar pacotes com agência e conta não localizadas - retorna erro 404',
+      { jirakey: 'SOCT-3735', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasConsultarPacotesParams.agenciaEContaNaoLocalizadas }
@@ -111,7 +111,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT03 - Consultar pacotes sem informar agência e conta - retorna erro 400',
-      { tags: ['@api', '@ceat', '@contas-pacotes'] },
+      { jirakey: 'SOCT-3736', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasConsultarPacotesParams.agenciaEContaInvalidas }
@@ -145,7 +145,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT04 - Consultar pacotes com agência informada e conta não informada - retorna erro 400',
-      { tags: ['@api', '@ceat', '@contas-pacotes'] },
+      { jirakey: 'SOCT-3736', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasConsultarPacotesParams.somenteContaInvalida }
@@ -178,7 +178,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT05 - Consultar pacotes com agência nao informada e conta informada - retorna erro 400',
-      { tags: ['@api', '@ceat', '@contas-pacotes'] },
+      { jirakey: 'SOCT-3738', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasConsultarPacotesParams.somenteAgenciaInvalida }
