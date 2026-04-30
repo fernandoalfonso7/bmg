@@ -1,0 +1,12 @@
+pool:
+  name: bmg-eks-front-qa
+
+resources:
+  repositories:
+    - repository: template
+      type: git
+      name: asre/asre-manifests-templates
+      ref: feature/esteira-qa
+
+extends:
+    template: pipeline/front/azure-pipelines-automacao-qa.yaml@template

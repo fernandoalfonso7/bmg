@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Generated schema for Root",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "nomeTitular": {
+          "type": "string"
+        },
+        "nomeReduzido": {
+          "type": "string"
+        },
+        "idPessoa": {
+          "type": "number"
+        },
+        "contas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "agencia": {
+                "type": "number"
+              },
+              "nomeAgencia": {
+                "type": "string"
+              },
+              "numeroConta": {
+                "type": "number"
+              },
+              "tipoConta": {
+                "type": "number"
+              },
+              "descricaoTipoConta": {
+                "type": "string"
+              },
+              "situacao": {
+                "type": "string"
+              },
+              "descricaoSituacao": {
+                "type": "string"
+              },
+              "abertura": {
+                "type": "string"
+              },
+              "diaMesTarifa": {
+                "type": "number"
+              },
+              "categoriaConta": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "descricao": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "descricao"
+                ]
+              },
+              "categoriaSpi": {
+                "type": "string"
+              },
+              "cotitulares": {
+                "type": "array",
+                "items": {}
+              },
+              "beneficios": {
+                "type": "array",
+                "items": {}
+              }
+            },
+            "required": [
+              "agencia",
+              "nomeAgencia",
+              "numeroConta",
+              "tipoConta",
+              "descricaoTipoConta",
+              "situacao",
+              "descricaoSituacao",
+              "abertura",
+              "diaMesTarifa",
+              "categoriaConta",
+              "categoriaSpi",
+              "cotitulares",
+              "beneficios"
+            ]
+          }
+        }
+      },
+      "required": [
+        "nomeTitular",
+        "nomeReduzido",
+        "idPessoa",
+        "contas"
+      ]
+    },
+    "code": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "success",
+    "data",
+    "code"
+  ]
+}
