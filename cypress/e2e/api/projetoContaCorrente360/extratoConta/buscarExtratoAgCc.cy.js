@@ -36,7 +36,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT01 - Extrato Completo - parâmetros obrigatórios + tipo Default - retorna 200',
-      { jirakey: 'SSOCT-3746', tags: ['@api', '@ceat', '@extrato'] },
+      { jirakey: 'SSOCT-3746', tags: ['@api', '@ceat', '@extrato','@smoke'] },
       () => {
 
       queryParams = {

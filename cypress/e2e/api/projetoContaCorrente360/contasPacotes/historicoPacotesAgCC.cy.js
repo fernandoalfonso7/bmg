@@ -24,7 +24,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT01 - Consultar histórico de pacotes com agência e conta válidas - retorna sucesso 200',
-      { jirakey: 'SOCT-3739', tags: ['@api', '@ceat', '@contas'] },
+      { jirakey: 'SOCT-3739', tags: ['@api', '@ceat', '@contas','@smoke'] },
       () => {
 
         queryParams = { ...contasPacotesHistoricoParams.validos }
