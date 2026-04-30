@@ -1,3 +1,5 @@
+// @testExecutionKey=SOCT-3619
+
 import { extratoContaRoutes }
   from '../../../../routes/projetoContaCorrente360/extratoConta.routes'
 
