@@ -69,7 +69,15 @@ module.exports = defineConfig({
       const customConfig = await getConfigurationByFile(file);
 
       // Mescla o config original com o personalizado
-      return { ...config, ...customConfig };
+      return {
+        ...config,
+        ...customConfig,
+        env: {
+          ...config.env,
+          ...customConfig.env
+        }
+      };
+
     },
   }
 });
