@@ -23,8 +23,8 @@ describe('CEAT - Conta Corrente 360', () => {
       queryParams = null
     })
 
-    it('CT01 - Consultar histórico de pacotes com agência e conta válidas retorna sucesso 200',
-      { tags: ['@api', '@ceat', '@contas-pacotes'] },
+    it('CT01 - Consultar histórico de pacotes com agência e conta válidas - retorna sucesso 200',
+      { jirakey: 'SOCT-3739', tags: ['@api', '@ceat', '@contas','@smoke'] },
       () => {
 
         queryParams = { ...contasPacotesHistoricoParams.validos }
@@ -81,8 +81,8 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it('CT02 - Consultar histórico de pacotes com agência e conta não localizadas retorna erro 404',
-      { tags: ['@api', '@ceat', '@contas-pacotes'] },
+    it('CT02 - Consultar histórico de pacotes com agência e conta não localizadas - retorna erro 404',
+      { jirakey: 'SOCT-3740', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasPacotesHistoricoParams.agenciaEContaNaoLocalizadas }
@@ -127,8 +127,8 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it('CT03 - Consultar histórico de pacotes sem informar agência e conta retorna erro 400',
-      { tags: ['@api', '@ceat', '@contas-pacotes'] },
+    it('CT03 - Consultar histórico de pacotes sem informar agência e conta - retorna erro 400',
+      { jirakey: 'SOCT-3741', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasPacotesHistoricoParams.agenciaEContaInvalidas }
@@ -163,8 +163,8 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it('CT04 - Consultar histórico de pacotes com agência informada e conta não informada retorna erro 400',
-      { tags: ['@api', '@ceat', '@contas-pacotes'] },
+    it('CT04 - Consultar histórico de pacotes com agência informada e conta não informada - retorna erro 400',
+      { jirakey: 'SOCT-3742', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasPacotesHistoricoParams.somenteContaInvalida }
@@ -198,8 +198,8 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it('CT05 - Consultar histórico de pacotes com agência não informada e conta informada retorna erro 400',
-      { tags: ['@api', '@ceat', '@contas-pacotes'] },
+    it('CT05 - Consultar histórico de pacotes com agência não informada e conta informada - retorna erro 400',
+      { jirakey: 'SOCT-3743', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasPacotesHistoricoParams.somenteAgenciaInvalida }

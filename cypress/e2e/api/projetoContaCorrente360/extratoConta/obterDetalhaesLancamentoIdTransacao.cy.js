@@ -20,8 +20,8 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('apiGrupo', 'extratoConta')
     })
 
-    it('CT01 - Consultar detalhe de lançamento com id existente retorna 200', {
-      jirakey: 'SOCT-XXXX',
+    it('CT01 - Consultar detalhe de lançamento com id existente - retorna 200', {
+      jirakey: 'SOCT-3744',
       tags: ['@api', '@ceat', '@contaCorrente360', '@extratoConta', '@smoke'] }, () => {
 
       const idLancamento = obterDetalhesLancamentoParams.idTransacaoComDados.idLancamento
@@ -61,7 +61,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT02 - Consultar detalhe de lançamento com id inexistente - retorna 204', {
-      jirakey: 'SOCT-XXXX',
+      jirakey: 'SOCT-3745',
       tags: ['@api', '@ceat', '@extratoConta'] }, () => {
 
       const route = extratoContaRoutes.consultarDetalheLancamento
