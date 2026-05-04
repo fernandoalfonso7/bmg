@@ -21,7 +21,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT01 - Consultar portabilidade por CPF com dados - retorna 200', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-3827',
       tags: ['@api', '@ceat', '@contaCorrente360', '@portabilidade', '@smoke'] }, () => {
 
       const cpf = obterPortabilidadeParams.cpfComPortabilidade.inscricao
@@ -71,7 +71,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT02 - Consultar portabilidade por CPF sem dados - retorna 422', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-3828',
       tags: ['@api', '@ceat', '@portabilidade']
     }, () => {
 
@@ -110,7 +110,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT03 - Consultar portabilidade por CPF inválido - retorna 400', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-3829',
       tags: ['@api', '@ceat', '@portabilidade'] }, () => {
 
       const cpf = obterPortabilidadeParams.cpfInvalido.inscricao
@@ -135,7 +135,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
         cy.validarErro400Padrao(response, [
           {
-            key: '',
+            key: 'Inscricao',
             messages: ['CPF invalido']
           }
         ])

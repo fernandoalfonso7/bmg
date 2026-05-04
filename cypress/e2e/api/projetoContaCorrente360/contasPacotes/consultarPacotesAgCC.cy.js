@@ -145,7 +145,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT04 - Consultar pacotes com agência informada e conta não informada - retorna erro 400',
-      { jiraKey: 'SOCT-3736', tags: ['@api', '@ceat', '@contas'] },
+      { jiraKey: 'SOCT-3737', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasConsultarPacotesParams.somenteContaInvalida }
