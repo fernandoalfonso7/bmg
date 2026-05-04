@@ -22,6 +22,19 @@ module.exports = defineConfig({
   viewportWidth: 1280,
   viewportHeight: 720,
 
+  // Reporter HTML "executivo" para envio à gestão.
+  // Não interfere na integração com o XRay (que roda em after:spec lendo o results do Cypress).
+  reporter: "cypress-mochawesome-reporter",
+  reporterOptions: {
+    reportDir: "cypress/reports/mochawesome",
+    reportPageTitle: "Relatório de Automação",
+    charts: true,
+    embeddedScreenshots: true,
+    inlineAssets: true,
+    saveAllAttempts: false,
+    overwrite: true
+  },
+
   env: {
     requestMode: true,
     hideCredentials: true,
@@ -35,27 +48,29 @@ module.exports = defineConfig({
   },
 
   e2e: {
-    reporter: "cypress-xray-junit-reporter",
-    reporterOptions: {
-      mochaFile: "cypress/reports/[suiteFilename]-results.xml",
-      xrayMode: true,
-      shortenLogMode: true,
-      attachScreenshot: true
-    },
-
     async setupNodeEvents(on, config) {
       // Ativa o plugin de tags
       cypressGrepPlugin(config);
 
-      // Ativa o plugin do XRay
-      require("cypress-xray-junit-reporter/plugin")(on, config, {});
+      // Ativa o plugin do reporter mochawesome (HTML executivo)
+      require("cypress-mochawesome-reporter/plugin")(on);
 
-      // Configura o envio dos resultados para o XRay
-      const uploadResultsToXray = require("./utils/resultsXrayUpload");
+      // Registra o writer de JUnit/XRay (cria a task xrayCollectJiraKey)
+      const xrayWriter = require("./utils/xrayJunitWriter");
+      xrayWriter.register(on);
+
+      // Após cada spec: gera o XML e (se habilitado) envia para o XRay
+      const xrayJunitUploader = require("./utils/xrayJunitUploader");
       on("after:spec", async (spec, results) => {
+        try {
+          await xrayWriter.writeXrayJunit(spec, results);
+        } catch (err) {
+          console.error("Falha ao gerar o XML do XRay:", err);
+        }
+
         if (config.env.SEND_RESULTS === true) {
           try {
-            await uploadResultsToXray(spec, results, config.env);
+            await xrayJunitUploader(spec, results, config.env);
           } catch (err) {
             console.error("Falha no envio dos reports para o XRay:", err);
           }
