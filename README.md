@@ -138,11 +138,9 @@ Isso abrirá a interface gráfica do Cypress onde você poderá ver e executar o
 │       └── 📁 pages/              #   → Page Objects para testes Web
 │           └── 📄 exemploPage.js
 │
-├── 📁 patches/                    # Patches em libs de terceiros (patch-package)
-│   └── 📄 cypress-xray-junit-reporter+1.1.12.patch
-│
 └── 📁 utils/                      # Utilitários do projeto
-    └── 📄 resultsXrayUpload.js    #   → Script de upload de resultados para Xray
+    ├── 📄 xrayJunitWriter.js      #   → Gera o XML JUnit/XRay a partir do results
+    └── 📄 xrayJunitUploader.js    #   → Envia o XML para a API do Xray
 ```
 
 ### Convenção de pastas
@@ -172,7 +170,7 @@ Todos os arquivos e pastas do projeto seguem o padrão **camelCase**. Nesse padr
 ```
 ✅ bodyCriarUser.json       (camelCase)
 ✅ exemploWeb.cy.js          (camelCase)
-✅ resultsXrayUpload.js      (camelCase)
+✅ xrayJunitUploader.js      (camelCase)
 ❌ body_criar_user.json      (snake_case — não usar)
 ❌ Body-Criar-User.json      (kebab-case — não usar)
 ❌ BodyCriarUser.json        (PascalCase — não usar para arquivos)
@@ -732,7 +730,7 @@ npx cypress run --env SEND_RESULTS=true
 
 ### Configuração de credenciais do Xray
 
-As credenciais de autenticação com a API do Xray (Client ID e Client Secret) ficam no arquivo `utils/resultsXrayUpload.js`. Essas credenciais são fornecidas pelo administrador do Xray.
+As credenciais de autenticação com a API do Xray (Client ID e Client Secret) ficam no arquivo `utils/xrayJunitUploader.js`. Essas credenciais são fornecidas pelo administrador do Xray.
 
 ---
 

@@ -1,4 +1,4 @@
-// @testExecutionKey=SOCT-3619
+﻿// @testExecutionKey=SOCT-3619
 
 import { contasPacotesRoutes }
   from '../../../../routes/projetoContaCorrente360/contasPacotes.routes'
@@ -24,7 +24,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT01 - Consultar pacotes com agência e conta válidas - retorna sucesso 200',
-      { jirakey: 'SOCT-3734', tags: ['@api', '@ceat', '@contas', '@smoke'] },
+      { jiraKey: 'SOCT-3734', tags: ['@api', '@ceat', '@contas', '@smoke'] },
       () => {
 
         queryParams = { ...contasConsultarPacotesParams.validos }
@@ -66,7 +66,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT02 - Consultar pacotes com agência e conta não localizadas - retorna erro 404',
-      { jirakey: 'SOCT-3735', tags: ['@api', '@ceat', '@contas'] },
+      { jiraKey: 'SOCT-3735', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasConsultarPacotesParams.agenciaEContaNaoLocalizadas }
@@ -111,7 +111,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT03 - Consultar pacotes sem informar agência e conta - retorna erro 400',
-      { jirakey: 'SOCT-3736', tags: ['@api', '@ceat', '@contas'] },
+      { jiraKey: 'SOCT-3736', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasConsultarPacotesParams.agenciaEContaInvalidas }
@@ -145,7 +145,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT04 - Consultar pacotes com agência informada e conta não informada - retorna erro 400',
-      { jirakey: 'SOCT-3736', tags: ['@api', '@ceat', '@contas'] },
+      { jiraKey: 'SOCT-3736', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasConsultarPacotesParams.somenteContaInvalida }
@@ -178,7 +178,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT05 - Consultar pacotes com agência nao informada e conta informada - retorna erro 400',
-      { jirakey: 'SOCT-3738', tags: ['@api', '@ceat', '@contas'] },
+      { jiraKey: 'SOCT-3738', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
         queryParams = { ...contasConsultarPacotesParams.somenteAgenciaInvalida }

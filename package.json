@@ -7,7 +7,6 @@
   "author": "",
   "type": "commonjs",
   "scripts": {
-    "postinstall": "patch-package",
     "cy:run": "cypress run --env grepTags=@smoke",
     "open": "cypress open"
   },
@@ -20,9 +19,8 @@
     "cpf-cnpj-validator": "^1.0.3",
     "cypress": "13.6.6",
     "cypress-iframe": "^1.0.1",
+    "cypress-mochawesome-reporter": "^4.0.2",
     "cypress-plugin-api": "^2.11.2",
-    "cypress-xpath": "^2.0.1",
-    "cypress-xray-junit-reporter": "1.1.12",
-    "patch-package": "^8.0.1"
+    "cypress-xpath": "^2.0.1"
   }
 }
