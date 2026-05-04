@@ -1,4 +1,4 @@
-// @testExecutionKey=SOCT-3619
+﻿// @testExecutionKey=SOCT-3619
 
 import { portabilidadeRoutes }
   from '../../../../routes/projetoContaCorrente360/portabilidade.routes'
@@ -21,7 +21,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT01 - Consultar portabilidade por CPF com dados - retorna 200', {
-      jirakey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-XXXX',
       tags: ['@api', '@ceat', '@contaCorrente360', '@portabilidade', '@smoke'] }, () => {
 
       const cpf = obterPortabilidadeParams.cpfComPortabilidade.inscricao
@@ -71,7 +71,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT02 - Consultar portabilidade por CPF sem dados - retorna 422', {
-      jirakey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-XXXX',
       tags: ['@api', '@ceat', '@portabilidade']
     }, () => {
 
@@ -110,7 +110,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT03 - Consultar portabilidade por CPF inválido - retorna 400', {
-      jirakey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-XXXX',
       tags: ['@api', '@ceat', '@portabilidade'] }, () => {
 
       const cpf = obterPortabilidadeParams.cpfInvalido.inscricao

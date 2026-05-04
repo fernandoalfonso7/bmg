@@ -3,11 +3,11 @@ const path = require('path')
 const axios = require('axios')
 const https = require('https');
 
-async function uploadResultsToXray(spec, results, env) {
+async function xrayJunitUploader(spec, results, env) {
     // Define caminhos do spec
     const specPath = spec.absolute
     const source = fs.readFileSync(specPath, 'utf8')
-    console.log('uploadResultsToXray chamado para o spec:', spec.relative);
+    console.log('xrayJunitUploader chamado para o spec:', spec.relative);
 
     // Extrai o valor da execution key procurando por @testExecutionKey=ABCD-1234 no arquivo de teste
     const execMatch = source.match(/@testExecutionKey=([A-Z]+-\d+)/)
@@ -88,4 +88,4 @@ async function uploadResultsToXray(spec, results, env) {
     }
 }
 
-module.exports = uploadResultsToXray
+module.exports = xrayJunitUploader

@@ -1,4 +1,4 @@
-// @testExecutionKey=EFGH-4321
+﻿// @testExecutionKey=EFGH-4321
 import exemploPage from "../../../support/pages/exemploPage"
 import { fakerPT_BR as faker } from '@faker-js/faker'
 
