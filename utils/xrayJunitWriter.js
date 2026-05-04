@@ -76,16 +76,36 @@ function parseJiraKeyFromSource(specSource, testTitle) {
 }
 
 /**
- * Para cada nome de screenshot pega o do testAttemptIndex mais alto (último retry).
+ * Verifica se o nome de um screenshot pertence ao teste informado.
+ * Conversões de nome usadas no projeto:
+ *   - cy.screenshotEvidencia('etapa') → "<ownTitle> - <etapa>"
+ *   - afterEach (Validação final)   → "Validação final - <ownTitle>"
+ * Aceita ambos os formatos e também subpastas (ex.: "web/Validação final - <ownTitle>").
  */
-function pickLatestScreenshotsForTest(screenshots, testId) {
-  const forTest = screenshots.filter((s) => s.testId === testId);
+function screenshotBelongsToTest(name, ownTitle) {
+  if (!name || !ownTitle) return false;
+  const baseName = String(name).split(/[\\/]/).pop();
+  return (
+    baseName === `Validação final - ${ownTitle}` ||
+    baseName.startsWith(`${ownTitle} - `)
+  );
+}
+
+/**
+ * Para cada nome de screenshot pega a captura mais recente (último retry).
+ * Usa `takenAt` para definir "mais recente", já que `testAttemptIndex` não existe
+ * em todas as versões do Cypress.
+ */
+function pickLatestScreenshotsForTest(screenshots, ownTitle) {
+  const forTest = screenshots.filter((s) => screenshotBelongsToTest(s.name, ownTitle));
   if (!forTest.length) return [];
   const byName = new Map();
   for (const s of forTest) {
     const key = s.name || s.path;
     const existing = byName.get(key);
-    if (!existing || (s.testAttemptIndex ?? 0) > (existing.testAttemptIndex ?? 0)) {
+    const sAt = s.takenAt ? Date.parse(s.takenAt) : 0;
+    const eAt = existing && existing.takenAt ? Date.parse(existing.takenAt) : 0;
+    if (!existing || sAt >= eAt) {
       byName.set(key, s);
     }
   }
@@ -228,7 +248,7 @@ async function writeXrayJunit(spec, results) {
         parseJiraKeyFromSource(specSource, ownTitle) ||
         null;
 
-      const ssForTest = pickLatestScreenshotsForTest(screenshots, test.testId);
+      const ssForTest = pickLatestScreenshotsForTest(screenshots, ownTitle);
       casesXml += buildTestcaseXml(test, ssForTest, jiraKey);
     }
 
@@ -259,5 +279,5 @@ module.exports = {
   register,
   writeXrayJunit,
   // exportado para testes
-  _internal: { parseJiraKeyFromSource, pickLatestScreenshotsForTest, jiraKeyMap },
+  _internal: { parseJiraKeyFromSource, pickLatestScreenshotsForTest, screenshotBelongsToTest, jiraKeyMap },
 };
