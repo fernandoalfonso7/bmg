@@ -1,6 +1,7 @@
 import './commandsApi'
 import './commandsWeb'
 import './commandsRetorno400'
+import './commandsRetorno422'
 import 'cypress-iframe'
 import chai from 'chai'
 import chaiJsonSchema from 'chai-json-schema'
