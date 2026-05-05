@@ -7,6 +7,8 @@ import chai from 'chai'
 import chaiJsonSchema from 'chai-json-schema'
 import 'cypress-plugin-api'
 import 'cypress-mochawesome-reporter/register'
+import './validators/projetoContaCorrente360/contas/garantirContaDesbloqueada'
+import'./validators/projetoContaCorrente360/contas/garantirContaBloqueada'
 
 // Registra o plugin de filtragem de testes por tags (@cypress/grep)
 const { register: registerCypressGrep } = require('@cypress/grep')

@@ -21,16 +21,20 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT01 - Bloquear Conta com sucesso - retorna 200', {
-      jiraKey: 'SOCT-3619',
+      jiraKey: 'SOCT-3850',
       tags: ['@api', '@ceat', '@contaCorrente360', '@contas', '@smoke']
     }, () => {
+
+      const payload = bloquearContaPayload.bloqueioSucesso
+
+      cy.garantirContaDesbloqueada(payload)
 
       cy.requestGlobal(
         'POST',
         Cypress.env('url').ceat.projetoContaCorrente360,
         contasRoutes.bloquearConta,
         {
-          body: bloquearContaPayload.bloqueioSucesso,
+          body: payload,
           auth: { bearer: Cypress.env('authTokenCeat') }
         }
       ).then((response) => {
@@ -46,8 +50,8 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT02 - Bloquear Conta já bloqueada - retorna 422', {
-      jiraKey: 'SOCT-3620',
+    it('CT02 - Validação - Bloquear Conta já bloqueada - retorna 422', {
+      jiraKey: 'SOCT-3851',
       tags: ['@api', '@ceat', '@contas']
     }, () => {
 
@@ -71,8 +75,8 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT03 - Agencia ou Conta inválida - retorna 422', {
-      jiraKey: 'SOCT-3621',
+    it('CT03 - Validação - Agencia ou Conta inválida - retorna 422', {
+      jiraKey: 'SOCT-3852',
       tags: ['@api', '@ceat', '@contas']
     }, () => {
 
@@ -96,8 +100,8 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT04 - Motivo de bloqueio não cadastrado - retorna 422', {
-      jiraKey: 'SOCT-3622',
+    it('CT04 - Validação - Motivo de bloqueio não cadastrado - retorna 422', {
+      jiraKey: 'SOCT-3853',
       tags: ['@api', '@ceat', '@contas']
     }, () => {
 
@@ -130,8 +134,8 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT05 - Payload vazio - retorna 400', {
-      jiraKey: 'SOCT-3623',
+    it('CT05 - Validação- Payload vazio - retorna 400', {
+      jiraKey: 'SOCT-3854',
       tags: ['@api', '@ceat', '@contas']
     }, () => {
 
