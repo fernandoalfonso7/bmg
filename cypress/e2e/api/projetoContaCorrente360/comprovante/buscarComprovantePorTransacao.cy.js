@@ -20,7 +20,7 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('apiGrupo', 'comprovante')
     })
 
-    it('CT01 - Comprovante apenas com idTransacao válido - retorna 200', {
+    it('CT01 - Comprovante apenas com idTransacao válido - retorna 200', { jiraKey: 'SOCT-3832',
       tags: ['@api', '@ceat', '@comprovante', '@contaCorrente360', '@smoke']
     }, () => {
 
@@ -48,7 +48,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT02 - Comprovante com idTransacao válido e agencia/conta válidas - retorna 200', {
+    it('CT02 - Comprovante com idTransacao válido e agencia/conta válidas - retorna 200', { jiraKey: 'SOCT-3833',
       tags: ['@api', '@ceat', '@comprovante']
     }, () => {
 
@@ -79,7 +79,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT03 - Validação - idTransacao válido com agencia errada - retorna 404', {
+    it('CT03 - Validação - idTransacao válido com agencia errada - retorna 404', { jiraKey: 'SOCT-3834',
       tags: ['@api', '@ceat', '@comprovante']
     }, () => {
 
@@ -111,7 +111,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT04 - Validação - idTransacao válido com conta errada - retorna 404', {
+    it('CT04 - Validação - idTransacao válido com conta errada - retorna 404', { jiraKey: 'SOCT-3835',
       tags: ['@api', '@ceat', '@comprovante']
     }, () => {
 
@@ -143,7 +143,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT05 - Validação - idTransacao válido com agencia e conta erradas - retorna 404', {
+    it('CT05 - Validação - idTransacao válido com agencia e conta erradas - retorna 404', { jiraKey: 'SOCT-3836',
       tags: ['@api', '@ceat', '@comprovante']
     }, () => {
 
@@ -175,7 +175,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT06 - Validação - idTransacao inválido - retorna 404', {
+    it('CT06 - Validação - idTransacao inválido - retorna 404', { jiraKey: 'SOCT-3837',
       tags: ['@api', '@ceat', '@comprovante']
     }, () => {
 
