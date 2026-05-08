@@ -93,13 +93,25 @@
               "beneficios"
             ]
           }
+        },
+        "consultaBeneficiosStatus": {
+          "type": "object",
+          "properties": {
+            "sucesso": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "sucesso"
+          ]
         }
       },
       "required": [
         "nomeTitular",
         "nomeReduzido",
         "idPessoa",
-        "contas"
+        "contas",
+        "consultaBeneficiosStatus"
       ]
     },
     "code": {
