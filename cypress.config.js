@@ -22,8 +22,6 @@ module.exports = defineConfig({
   viewportWidth: 1280,
   viewportHeight: 720,
 
-  // Reporter HTML "executivo" para envio à gestão.
-  // Não interfere na integração com o XRay (que roda em after:spec lendo o results do Cypress).
   reporter: "cypress-mochawesome-reporter",
   reporterOptions: {
     reportDir: "cypress/reports/mochawesome",
@@ -49,17 +47,17 @@ module.exports = defineConfig({
 
   e2e: {
     async setupNodeEvents(on, config) {
-      // Ativa o plugin de tags
+
+      // ✅ Plugin tags
       cypressGrepPlugin(config);
 
-      // Ativa o plugin do reporter mochawesome (HTML executivo)
+      // ✅ Reporter
       require("cypress-mochawesome-reporter/plugin")(on);
 
-      // Registra o writer de JUnit/XRay (cria a task xrayCollectJiraKey)
+      // ✅ XRay writer
       const xrayWriter = require("./utils/xrayJunitWriter");
       xrayWriter.register(on);
 
-      // Após cada spec: gera o XML e (se habilitado) envia para o XRay
       const xrayJunitUploader = require("./utils/xrayJunitUploader");
       on("after:spec", async (spec, results) => {
         try {
@@ -79,20 +77,34 @@ module.exports = defineConfig({
         }
       });
 
-      // Carrega e retorna o arquivo de configuração personalizado
+      // ✅ Carrega config custom (hml, dev, etc)
       const file = config.env.configFile || "hml";
       const customConfig = await getConfigurationByFile(file);
 
-      // Mescla o config original com o personalizado
+      // ✅ 🔥 AJUSTE IMPORTANTE (AWS → Cypress ENV)
+      const awsCeatBasicAuth = process.env.Credentials__Apis__Ceat__BasicAuth;
+
+      // ✅ Fallback inteligente
+      config.env.ceat_basic_auth =
+        awsCeatBasicAuth ||
+        customConfig.env?.ceat_basic_auth ||
+        config.env.ceat_basic_auth;
+
+      // ✅ Debug controlado (opcional)
+      if (!config.env.ceat_basic_auth) {
+        console.warn("⚠️ ceat_basic_auth NÃO está definido em nenhum lugar");
+      }
+
+      // ✅ Merge final
       return {
         ...config,
         ...customConfig,
         env: {
           ...config.env,
-          ...customConfig.env
+          ...customConfig.env,
+          ceat_basic_auth: config.env.ceat_basic_auth
         }
       };
-
     },
   }
 });
