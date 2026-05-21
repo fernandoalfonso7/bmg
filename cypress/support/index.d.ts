@@ -79,6 +79,17 @@ declare namespace Cypress {
         ): Chainable<Cypress.Response<any>>;
 
         /**
+         * Gera um token de autenticação para as APIs do CEAT.
+         *
+         * O token é gerado a cada execução, pois expira.
+         * O valor é armazenado em `Cypress.env('authTokenCeat')`.
+         *
+         * @example
+         * cy.gerarTokenCeat()
+         */
+        gerarTokenCeat(): Chainable<void>;
+
+        /**
          * Valida que o status code da resposta é igual ao esperado.
          *
          * @param response - Objeto de resposta do `cy.request` / `cy.requestGlobal`

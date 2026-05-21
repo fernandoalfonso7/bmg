@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Generated schema for Root",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "numeroNBNIT": {
+          "type": "string"
+        },
+        "valorUltimoLancamentoINSS": {
+          "type": "number"
+        },
+        "valorTotalAProcessar": {
+          "type": "number"
+        },
+        "lancamentos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "idLancamento": {
+                "type": "number"
+              },
+              "dataLancamento": {
+                "type": "string"
+              },
+              "dataHoraLancamento": {
+                "type": "string"
+              },
+              "descricaoHistorico": {
+                "type": "string"
+              },
+              "documento": {
+                "type": "number"
+              },
+              "valor": {
+                "type": "number"
+              },
+              "tipoLancamento": {
+                "type": "string"
+              },
+              "saldoVinculado": {
+                "type": "number"
+              },
+              "ordenacao": {
+                "type": "number"
+              },
+              "idHistorico": {
+                "type": "number"
+              },
+              "idCategoriaCC": {
+                "type": "string"
+              },
+              "complemento": {
+                "type": "string"
+              },
+              "descHistoricoSemComplemento": {
+                "type": "string"
+              },
+              "possuiComprovante": {
+                "type": "boolean"
+              },
+              "idTransacao": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "idLancamento",
+              "dataLancamento",
+              "dataHoraLancamento",
+              "descricaoHistorico",
+              "documento",
+              "valor",
+              "tipoLancamento",
+              "saldoVinculado",
+              "ordenacao",
+              "idHistorico",
+              "idCategoriaCC",
+              "descHistoricoSemComplemento",
+              "possuiComprovante",
+              "idTransacao"
+            ]
+          }
+        },
+        "paginaAtual": {
+          "type": "number"
+        },
+        "totalPaginas": {
+          "type": "number"
+        },
+        "totalRegistros": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "numeroNBNIT",
+        "valorUltimoLancamentoINSS",
+        "valorTotalAProcessar",
+        "lancamentos",
+        "paginaAtual",
+        "totalPaginas",
+        "totalRegistros"
+      ]
+    },
+    "code": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "success",
+    "data",
+    "code"
+  ]
+}

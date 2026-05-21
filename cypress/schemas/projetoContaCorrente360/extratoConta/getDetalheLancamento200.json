@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Generated schema for Root",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "agencia": {
+          "type": "number"
+        },
+        "conta": {
+          "type": "number"
+        },
+        "idLancamento": {
+          "type": "string"
+        },
+        "idLegado": {
+          "type": "number"
+        },
+        "dataLancamento": {
+          "type": "string"
+        },
+        "dataEntrada": {
+          "type": "string"
+        },
+        "idHistorico": {
+          "type": "number"
+        },
+        "valor": {
+          "type": "number"
+        },
+        "tipoLancamento": {
+          "type": "string"
+        },
+        "referenciaMovimento": {
+          "type": "number"
+        },
+        "estornos": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "required": [
+        "agencia",
+        "conta",
+        "idLancamento",
+        "idLegado",
+        "dataLancamento",
+        "dataEntrada",
+        "idHistorico",
+        "valor",
+        "tipoLancamento",
+        "referenciaMovimento",
+        "estornos"
+      ]
+    },
+    "code": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "success",
+    "data",
+    "code"
+  ]
+}

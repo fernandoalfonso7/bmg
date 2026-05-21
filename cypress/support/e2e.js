@@ -1,10 +1,17 @@
 import './commandsApi'
 import './commandsWeb'
+import './commandsRetorno400'
+import './commandsRetorno422'
+import './commandsvalidarPdfBase64'
 import 'cypress-iframe'
 import chai from 'chai'
 import chaiJsonSchema from 'chai-json-schema'
-import 'cypress-xray-junit-reporter/support'
 import 'cypress-plugin-api'
+import 'cypress-mochawesome-reporter/register'
+import './validators/projetoContaCorrente360/contas/garantirContaDesbloqueada'
+import'./validators/projetoContaCorrente360/contas/garantirContaBloqueada'
+import './validators/projetoContaCorrente360/infracaoPix/criarTransacaoPix.commands'
+import './validators/projetoContaCorrente360/infracaoPix/criarInfracaoPix.commands'
 
 // Registra o plugin de filtragem de testes por tags (@cypress/grep)
 const { register: registerCypressGrep } = require('@cypress/grep')
@@ -33,7 +40,23 @@ Cypress.on('window:before:load', (win) => {
   }
 })
 
-// Configura defaults de screenshot
+// =====================================================================
+// ▼▼▼ INÍCIO — SETUP XRAY (NÃO ALTERAR) ▼▼▼
+// ---------------------------------------------------------------------
+// Tudo entre estes marcadores é responsável por:
+//   • coletar o jiraKey de cada it() e enviar ao writer (utils/xrayJunitWriter.js)
+//   • capturar a screenshot "Validação final" como evidência
+//   • disponibilizar o cy.screenshotEvidencia() para evidências de etapas
+//
+// Esses hooks são blindados com try/catch para NUNCA lançarem — se um
+// afterEach global lançar, o Cypress marca todos os testes seguintes do
+// spec como failed.
+//
+// Se precisar adicionar lógica em afterEach que NÃO seja XRay, crie um
+// novo afterEach FORA deste bloco (ex.: ao final do arquivo).
+// =====================================================================
+
+// Configura defaults de screenshot (evidências XRay)
 Cypress.Screenshot.defaults({ overwrite: true })
 
 /**
@@ -55,19 +78,59 @@ function safeScreenshot(name) {
   })
 }
 
-// Pós-condição global: captura screenshot ao final de cada teste
+// Pós-condição XRay: coleta jiraKey + captura "Validação final".
 afterEach(function () {
-  const test = this.currentTest
-  const screenshotName = `Validação final - ${test.title}`
-  cy.then(() => { cy.log(test.state) })
-  cy.then(() => { safeScreenshot(screenshotName) })
+  try {
+    const test = this.currentTest
+    if (!test) return
+
+    // Coleta o jiraKey definido em it('...', { jiraKey: 'XYZ-1' }, ...) e
+    // envia ao processo Node via task. Cobre múltiplas localizações da
+    // config nas versões do Cypress 12+/13.
+    const cfg =
+      test._testConfig?.unverifiedTestConfig
+      || test._testConfig?._cypressTestConfig
+      || test.cfg
+      || {}
+    // Aceita variações de capitalização (jiraKey, jirakey, JiraKey, JIRAKEY)
+    const jiraKey =
+      cfg.jiraKey
+      || cfg.jirakey
+      || cfg.JiraKey
+      || cfg.JIRAKEY
+      || (Object.keys(cfg).find(k => k.toLowerCase() === 'jirakey') &&
+          cfg[Object.keys(cfg).find(k => k.toLowerCase() === 'jirakey')])
+    if (jiraKey && typeof test.fullTitle === 'function') {
+      // .then(null,()=>{}) para não falhar o teste caso a task não esteja
+      // registrada (ex.: modo component, abrir sem o plugin)
+      cy.task(
+        'xrayCollectJiraKey',
+        { fullTitle: test.fullTitle(), jiraKey },
+        { log: false }
+      ).then(null, () => { /* swallow */ })
+    }
+
+    const baseTitle = test.title || 'sem-titulo'
+    const screenshotName = `Validação final - ${baseTitle}`
+
+    cy.then(() => { try { safeScreenshot(screenshotName) } catch (_) { /* swallow */ } })
+  } catch (e) {
+    // Garantia final: nada que aconteça aqui pode falhar o teste
+    // eslint-disable-next-line no-console
+    console.warn('[afterEach XRay] erro ignorado:', e?.message || e)
+  }
 })
 
-/** Captura screenshot de etapa para evidência XRay. Nunca falha o teste.
+/**
+ * Captura screenshot de etapa para evidência XRay. Nunca falha o teste.
  * @param {string} nomeEtapa - Nome descritivo da etapa
  * @example cy.screenshotEvidencia('Login realizado')
  */
 Cypress.Commands.add('screenshotEvidencia', (nomeEtapa) => {
-  const testTitle = Cypress.currentTest.title
+  const testTitle = Cypress.currentTest?.title || 'etapa'
   safeScreenshot(`${testTitle} - ${nomeEtapa}`)
 })
+
+// =====================================================================
+// ▲▲▲ FIM — SETUP XRAY (NÃO ALTERAR) ▲▲▲
+// =====================================================================

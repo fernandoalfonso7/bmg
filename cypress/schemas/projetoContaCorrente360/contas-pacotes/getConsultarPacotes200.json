@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Generated schema for Root",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "agencia": {
+          "type": "number"
+        },
+        "conta": {
+          "type": "number"
+        },
+        "idPacote": {
+          "type": "number"
+        },
+        "descricao": {
+          "type": "string"
+        },
+        "valor": {
+          "type": "number"
+        },
+        "valorPF": {
+          "type": "number"
+        },
+        "valorPJ": {
+          "type": "number"
+        },
+        "isentoTarifa": {
+          "type": "string"
+        },
+        "vencimentoIsencaoTarifa": {
+          "type": "string"
+        },
+        "periodicidadeCobranca": {
+          "type": "string"
+        },
+        "diaDoMesTarifa": {
+          "type": "number"
+        },
+        "utilizouDegustacao": {
+          "type": "string"
+        },
+        "percentualTarifa": {
+          "type": "number"
+        },
+        "listaTarifas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "idTarifa": {
+                "type": "number"
+              },
+              "descricaoTarifa": {
+                "type": "string"
+              },
+              "valorPF": {
+                "type": "number"
+              },
+              "valorPJ": {
+                "type": "number"
+              },
+              "quantidadeTransacoes": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "idTarifa",
+              "descricaoTarifa",
+              "valorPF",
+              "valorPJ",
+              "quantidadeTransacoes"
+            ]
+          }
+        }
+      },
+      "required": [
+        "agencia",
+        "conta",
+        "idPacote",
+        "descricao",
+        "valor",
+        "valorPF",
+        "valorPJ",
+        "isentoTarifa",
+        "vencimentoIsencaoTarifa",
+        "periodicidadeCobranca",
+        "diaDoMesTarifa",
+        "utilizouDegustacao",
+        "percentualTarifa",
+        "listaTarifas"
+      ]
+    },
+    "code": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "success",
+    "data",
+    "code"
+  ]
+}

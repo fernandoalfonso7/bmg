@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Generated schema for Root",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "agencia": {
+            "type": "number"
+          },
+          "conta": {
+            "type": "number"
+          },
+          "pacote": {
+            "type": "number"
+          },
+          "descricaoPacote": {
+            "type": "string"
+          },
+          "valorPacote": {
+            "type": "number"
+          },
+          "pacoteAnterior": {
+            "type": "number"
+          },
+          "alteracao": {
+            "type": "string"
+          },
+          "usuario": {
+            "type": "string"
+          },
+          "sistemaOrigem": {
+            "type": "number"
+          },
+          "isencaoInicial": {
+            "type": "string"
+          },
+          "fimIsencao": {
+            "type": "string"
+          },
+          "idChave": {
+            "type": "string"
+          },
+          "percentualTarifa": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "agencia",
+          "conta",
+          "pacote",
+          "descricaoPacote",
+          "valorPacote",
+          "pacoteAnterior",
+          "alteracao",
+          "usuario",
+          "sistemaOrigem",
+          "isencaoInicial",
+          "fimIsencao",
+          "idChave",
+          "percentualTarifa"
+        ]
+      }
+    },
+    "code": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "success",
+    "data",
+    "code"
+  ]
+}

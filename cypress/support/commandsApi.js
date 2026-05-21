@@ -112,6 +112,40 @@ Cypress.Commands.add('validarContrato', (schemaPath, responseBody) => {
    });
 });
 
+Cypress.Commands.add(
+  'validarSchemaResposta',
+  (schemaPath, responseBody, statusCode) => {
+
+    // ✅ Resposta sem body (ex.: 204)
+    if (
+      responseBody === undefined ||
+      responseBody === null ||
+      responseBody === ''
+    ) {
+      cy.log(
+        `ℹStatus ${statusCode} retornado — resposta sem body, schema não validado`
+      )
+      return
+    }
+
+    // ✅ Caso body exista, schema é obrigatório
+    if (!schemaPath) {
+      throw new Error(
+        `❌ Body presente mas nenhum schema informado (status ${statusCode})`
+      )
+    }
+
+    cy.readFile(
+      `cypress/schemas/${schemaPath}`,
+      { log: false }
+    ).then((schema) => {
+      expect(responseBody).to.be.jsonSchema(schema)
+    })
+
+    cy.log(`Schema validado: ${schemaPath}`)
+  }
+)
+
 Cypress.Commands.add('obterDataAtual', () => {
    const dataAtual = new Date()
    const ano = dataAtual.getFullYear()
@@ -119,3 +153,92 @@ Cypress.Commands.add('obterDataAtual', () => {
    const dia = dataAtual.getDate().toString().padStart(2,'0')
    return `${dia}/${mes}/${ano}`
 })
+
+
+ // Gera um novo token CEAT.
+Cypress.Commands.add('gerarTokenCeat', () => {
+
+  const baseUrl = Cypress.env('url')?.ceatApi
+  const authEndpoint = Cypress.env('ceat')?.authEndpoint
+  const basicAuth = Cypress.env('ceat_basic_auth')
+
+  if (!basicAuth) {
+    throw new Error('ceat_basic_auth não definido no ambiente')
+  }
+
+  return cy.request({
+    method: 'POST',
+    url: `${baseUrl}${authEndpoint}`,
+    headers: {
+      Authorization: `Basic ${basicAuth}`,
+      'Content-Type': 'application/json'
+    },
+    failOnStatusCode: false
+  }).then((response) => {
+
+    if (response.status !== 200) {
+      cy.log(`Erro ao gerar token CEAT | Status: ${response.status}`)
+      cy.log(`Resposta: ${JSON.stringify(response.body)}`)
+
+      throw new Error(
+        `Falha ao gerar token CEAT | Status: ${response.status}`
+      )
+    }
+
+    const token = response.body?.accessToken
+
+    if (!token) {
+      throw new Error('AccessToken não retornado pela API CEAT')
+    }
+
+    Cypress.env('authTokenCeat', token)
+
+    cy.log('Token CEAT gerado com sucesso')
+
+  })
+
+})
+
+// Gera um novo token PIX
+Cypress.Commands.add('gerarTokenPix', () => {
+
+  const baseUrl = Cypress.env('url')?.pixApi
+  const authEndpoint = Cypress.env('pix')?.authEndpoint
+
+  return cy.request({
+    method: 'POST',
+    url: `${baseUrl}${authEndpoint}`,
+    headers: {
+      Authorization: 'Basic c3ZjLXBpeDEtaG1sQGJhbmNvYm1nLmNvbS5icjpMZCVXd0AmWjNWaGdB'
+    },
+    failOnStatusCode: false
+  }).then((response) => {
+
+    expect(response.status, 'Falha ao gerar token PIX')
+      .to.eq(200)
+
+    const token = response.body?.accessToken
+
+    expect(token, 'Token PIX não retornado')
+      .to.exist
+
+    cy.log('Token Pix gerado com sucesso')
+
+    return cy.wrap(token, { log: false })
+
+  })
+})
+
+
+
+
+// Gera um UUID único para rastreamento e idempotência
+Cypress.Commands.add('gerarUUID', () => {
+  const uuid = crypto.randomUUID()
+
+
+  cy.log(`UUID Gerado: ${uuid}`)
+
+  return cy.wrap(uuid, { log: false })
+})
+

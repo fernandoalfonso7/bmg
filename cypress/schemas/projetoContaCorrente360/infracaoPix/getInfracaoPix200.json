@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Generated schema for Root",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "dictId": {
+                "type": "string"
+              },
+              "identificadorFimaFim": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "descricaoStatus": {
+                "type": "string"
+              },
+              "dataCriacao": {
+                "type": "string"
+              },
+              "valor": {
+                "type": "number"
+              },
+              "indicadorRegistroInfracao": {
+                "type": "number"
+              },
+              "dataLimite": {
+                "type": "string"
+              },
+              "cancelavel": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "dictId",
+              "identificadorFimaFim",
+              "status",
+              "descricaoStatus",
+              "dataCriacao",
+              "valor",
+              "indicadorRegistroInfracao",
+              "dataLimite",
+              "cancelavel"
+            ]
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    },
+    "code": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "success",
+    "data",
+    "code"
+  ]
+}

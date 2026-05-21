@@ -1,5 +1,5 @@
 {
-  "name": "ctqa-automacao-qa",
+  "name": "ceat-automacao-qa",
   "version": "1.0.0",
   "description": "projeto base",
   "main": "index.js",
@@ -7,22 +7,20 @@
   "author": "",
   "type": "commonjs",
   "scripts": {
-    "postinstall": "patch-package",
     "cy:run": "cypress run --env grepTags=@smoke",
     "open": "cypress open"
   },
   "devDependencies": {
-    "@cypress/grep": "^5.0.0",
+    "@cypress/grep": "^5.1.0",
     "@faker-js/faker": "^8.4.1",
-    "axios": "^1.9.0",
+    "axios": "^1.15.2",
     "chai-json-schema": "^1.5.1",
     "chai-json-schema-ajv": "^5.2.4",
     "cpf-cnpj-validator": "^1.0.3",
     "cypress": "13.6.6",
     "cypress-iframe": "^1.0.1",
+    "cypress-mochawesome-reporter": "^4.0.2",
     "cypress-plugin-api": "^2.11.2",
-    "cypress-xpath": "^2.0.1",
-    "cypress-xray-junit-reporter": "1.1.12",
-    "patch-package": "^8.0.1"
+    "cypress-xpath": "^2.0.1"
   }
 }

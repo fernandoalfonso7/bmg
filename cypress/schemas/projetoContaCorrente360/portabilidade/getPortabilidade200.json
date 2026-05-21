@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Generated schema for Root",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "cpf": {
+          "type": "string"
+        },
+        "portabilidadesSolicitadas": {
+          "type": "array",
+          "items": {}
+        },
+        "portabilidadesAtaques": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "empregadorCnpjCpf": {
+                "type": "string"
+              },
+              "empregadorNome": {
+                "type": "string"
+              },
+              "bancoPagamentoCnpj": {
+                "type": "string"
+              },
+              "bancoPagamentoIspb": {
+                "type": "number"
+              },
+              "dataAberturaConta": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "empregadorCnpjCpf",
+              "empregadorNome",
+              "bancoPagamentoCnpj",
+              "bancoPagamentoIspb",
+              "dataAberturaConta"
+            ]
+          }
+        }
+      },
+      "required": [
+        "cpf",
+        "portabilidadesSolicitadas",
+        "portabilidadesAtaques"
+      ]
+    },
+    "code": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "success",
+    "data",
+    "code"
+  ]
+}
