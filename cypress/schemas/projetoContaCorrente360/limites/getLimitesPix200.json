@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Generated schema for Root",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "podeSolicitarAumentoLimiteMaximo": {
+          "type": "boolean"
+        },
+        "valorMaximoDiario": {
+          "type": "number"
+        },
+        "valorMaximoNoturno": {
+          "type": "number"
+        },
+        "valorMaximoDiurno": {
+          "type": "number"
+        },
+        "valorDiurno": {
+          "type": "number"
+        },
+        "valorMinimo": {
+          "type": "number"
+        },
+        "valorNoturno": {
+          "type": "number"
+        },
+        "inicioEfimDiario": {
+          "type": "string"
+        },
+        "valorDiario": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "podeSolicitarAumentoLimiteMaximo",
+        "valorMaximoDiario",
+        "valorMaximoNoturno",
+        "valorMaximoDiurno",
+        "valorDiurno",
+        "valorMinimo",
+        "valorNoturno",
+        "inicioEfimDiario",
+        "valorDiario"
+      ]
+    },
+    "code": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "success",
+    "data",
+    "code"
+  ]
+}
