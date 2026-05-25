@@ -20,8 +20,10 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('apiGrupo', 'favorecidos')
     })
 
+
     it('CT001 - cadastro com sucesso - retorna 200',
-      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos', '@smoke'] }, () => {
+      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos', '@smoke'] },
+      () => {
 
         const params = data.cadastroSucesso
 
@@ -29,27 +31,36 @@ describe('CEAT - Conta Corrente 360', () => {
           .replace('{agencia}', params.path.agencia)
           .replace('{conta}', params.path.conta)
 
-        cy.requestGlobal(
-          'POST',
-          Cypress.env('url').ceat.projetoContaCorrente360,
-          route,
-          {
-            body: params.body,
-            auth: { bearer: Cypress.env('authTokenCeat') }
-          }
-        ).then((response) => {
+        // ✅ AJUSTA PAYLOAD ANTES DO POST
+        cy.ajustarPayloadCadastroFavorecido(params)
+          .then((bodyAjustado) => {
 
-          cy.validarStatusCode(response, 200)
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/postFavorecidos200.json',
-            response.body
-          )
 
-          expect(response.body.success).to.eq(true)
-          expect(response.body.data).to.eq("Created")
-        })
+            cy.requestGlobal(
+              'POST',
+              Cypress.env('url').ceat.projetoContaCorrente360,
+              route,
+              {
+                body: bodyAjustado,
+                auth: { bearer: Cypress.env('authTokenCeat') }
+              }
+            ).then((response) => {
+
+              cy.validarStatusCode(response, 200)
+
+              cy.validarSchemaResposta(
+                'projetoContaCorrente360/favorecidos/postFavorecidos200.json',
+                response.body
+              )
+
+              expect(response.body.success).to.eq(true)
+              expect(response.body.data).to.eq("Created")
+
+            })
+          })
       }
     )
+
 
     it('CT002 - agencia inválida - retorna 422',
       { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {

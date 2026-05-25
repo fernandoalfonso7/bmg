@@ -12,6 +12,9 @@ import './validators/projetoContaCorrente360/contas/garantirContaDesbloqueada'
 import'./validators/projetoContaCorrente360/contas/garantirContaBloqueada'
 import './validators/projetoContaCorrente360/infracaoPix/criarTransacaoPix.commands'
 import './validators/projetoContaCorrente360/infracaoPix/criarInfracaoPix.commands'
+import './validators/projetoContaCorrente360/favorecidos/ajustarPayloadCadastro.commands'
+import './validators/projetoContaCorrente360/favorecidos/garantirFavorecidoParaExclusao.commands'
+import './validators/projetoContaCorrente360/favorecidos/ajustarPayloadExclusaoFavorecido.commands'
 
 // Registra o plugin de filtragem de testes por tags (@cypress/grep)
 const { register: registerCypressGrep } = require('@cypress/grep')
