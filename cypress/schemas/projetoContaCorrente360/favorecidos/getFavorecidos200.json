@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "required": ["success", "data", "code"],
+  "properties": {
+    "success": { "type": "boolean" },
+    "code": { "type": "number" },
+    "data": {
+      "type": "object",
+      "required": ["id", "agencia", "conta", "contas"],
+      "properties": {
+        "id": { "type": "number" },
+        "agencia": { "type": "number" },
+        "conta": { "type": "number" },
+        "contas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "banco", "agencia", "conta"],
+            "properties": {
+              "id": { "type": "number" },
+              "banco": { "type": "number" },
+              "agencia": { "type": "number" },
+              "conta": { "type": "number" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

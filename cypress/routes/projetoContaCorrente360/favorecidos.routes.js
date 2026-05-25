@@ -3,5 +3,6 @@
  * Projeto: CEAT - Conta Corrente 360
  */
 export const favorecidosRoutes = {
-  cadastro: '/v1/favorecidos/{agencia}/{conta}'
+  cadastro: '/v1/favorecidos/{agencia}/{conta}',
+  consulta: '/v1/favorecidos/{agencia}/{conta}'
 }
