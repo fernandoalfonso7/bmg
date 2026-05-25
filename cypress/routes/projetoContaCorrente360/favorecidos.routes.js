@@ -1,0 +1,7 @@
+/**
+ * Rotas do grupo "favorecidos"
+ * Projeto: CEAT - Conta Corrente 360
+ */
+export const favorecidosRoutes = {
+  cadastro: '/v1/favorecidos/{agencia}/{conta}'
+}
