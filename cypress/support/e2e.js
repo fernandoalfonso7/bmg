@@ -15,6 +15,7 @@ import './validators/projetoContaCorrente360/infracaoPix/criarInfracaoPix.comman
 import './validators/projetoContaCorrente360/favorecidos/ajustarPayloadCadastro.commands'
 import './validators/projetoContaCorrente360/favorecidos/garantirFavorecidoParaExclusao.commands'
 import './validators/projetoContaCorrente360/favorecidos/ajustarPayloadExclusaoFavorecido.commands'
+import './validators/projetoContaCorrente360/favorecidos/garantirFavorecidoParaAtualizacao.commands'
 
 // Registra o plugin de filtragem de testes por tags (@cypress/grep)
 const { register: registerCypressGrep } = require('@cypress/grep')
