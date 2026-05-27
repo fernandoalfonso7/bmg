@@ -1,4 +1,4 @@
-// @testExecutionKey=SOCT-XXXX
+// @testExecutionKey=SOCT-3619
 
 import { favorecidosRoutes }
   from '../../../../routes/projetoContaCorrente360/favorecidos.routes'
@@ -21,7 +21,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT001 - consulta com sucesso - retorna 200',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4155',
         tags: ['@api', '@ceat', '@contaCorrente360', '@grupo', '@smoke']
       },
       () => {
@@ -51,7 +51,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT002 - agencia invalida - retorna 422',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4156',
         tags: ['@api', '@ceat', '@contaCorrente360', '@grupo']
       },
       () => {
@@ -86,7 +86,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT003 - conta invalida - retorna 422',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4157',
         tags: ['@api', '@ceat', '@contaCorrente360', '@grupo']
       },
       () => {
@@ -121,7 +121,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT004 - agencia e conta invalidas - retorna 422',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4158',
         tags: ['@api', '@ceat', '@contaCorrente360', '@grupo']
       },
       () => {
@@ -156,7 +156,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT005 - agencia zero - retorna 400',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4159',
         tags: ['@api', '@ceat', '@contaCorrente360', '@grupo']
       },
       () => {
@@ -191,7 +191,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT006 - conta zero - retorna 400',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4160',
         tags: ['@api', '@ceat', '@contaCorrente360', '@grupo']
       },
       () => {

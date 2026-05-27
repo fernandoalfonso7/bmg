@@ -1,4 +1,4 @@
-// @testExecutionKey=SOCT-XXXX
+// @testExecutionKey=SOCT-3619
 
 import { favorecidosRoutes } from '../../../../routes/projetoContaCorrente360/favorecidos.routes'
 import { favorecidosAtualizacaoData as data } from '../../../../support/data/projetoContaCorrente360/favorecidos/favorecidosAtualizacao.data'
@@ -16,8 +16,8 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('apiGrupo', 'favorecidos')
     })
 
-    it.only('CT001 - atualizar favorecido com sucesso - retorna 200', {
-      jiraKey: 'SOCT-001',
+    it('CT001 - atualizar favorecido com sucesso - retorna 200', {
+      jiraKey: 'SOCT-4176',
       tags: ['@api','@ceat','@contaCorrente360','@favorecidos','@smoke']
     }, () => {
 
@@ -54,7 +54,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT002 - agencia invalida e conta valida - retorna 422', {
-      jiraKey: 'SOCT-002',
+      jiraKey: 'SOCT-4177',
       tags: ['@api','@ceat','@contaCorrente360','@favorecidos']
     }, () => {
 
@@ -87,7 +87,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT003 - agencia valida e conta invalida - retorna 422', {
-      jiraKey: 'SOCT-003',
+      jiraKey: 'SOCT-4178',
       tags: ['@api','@ceat','@contaCorrente360','@favorecidos']
     }, () => {
 
@@ -120,7 +120,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT004 - payload vazio - retorna 400', {
-      jiraKey: 'SOCT-004',
+      jiraKey: 'SOCT-4179',
       tags: ['@api','@ceat','@contaCorrente360','@favorecidos']
     }, () => {
 
@@ -153,7 +153,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT005 - cpf invalido - retorna 400', {
-      jiraKey: 'SOCT-005',
+      jiraKey: 'SOCT-4180',
       tags: ['@api','@ceat','@contaCorrente360','@favorecidos']
     }, () => {
 
@@ -186,7 +186,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT006 - tipo conta invalido - retorna 400', {
-      jiraKey: 'SOCT-006',
+      jiraKey: 'SOCT-4181',
       tags: ['@api','@ceat','@contaCorrente360','@favorecidos']
     }, () => {
 
@@ -220,7 +220,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT007 - tipo favorecido invalido - retorna 400', {
-      jiraKey: 'SOCT-008',
+      jiraKey: 'SOCT-4182',
       tags: ['@api','@ceat','@contaCorrente360','@favorecidos']
     }, () => {
 
@@ -253,7 +253,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT008 - id invalido - retorna 422', {
-      jiraKey: 'SOCT-009',
+      jiraKey: 'SOCT-4183',
       tags: ['@api','@ceat','@contaCorrente360','@favorecidos']
     }, () => {
 
@@ -286,7 +286,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT009 - id favorecido invalido - retorna 422', {
-      jiraKey: 'SOCT-010',
+      jiraKey: 'SOCT-4184',
       tags: ['@api','@ceat','@contaCorrente360','@favorecidos']
     }, () => {
 

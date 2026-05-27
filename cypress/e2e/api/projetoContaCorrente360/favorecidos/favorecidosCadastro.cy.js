@@ -1,4 +1,4 @@
-// @testExecutionKey=SOCT-XXXX
+// @testExecutionKey=SOCT-3619
 
 import { favorecidosRoutes }
   from '../../../../routes/projetoContaCorrente360/favorecidos.routes'
@@ -22,7 +22,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT001 - cadastro com sucesso - retorna 200',
-      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos', '@smoke'] },
+      { jiraKey: 'SOCT-4161', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos', '@smoke'] },
       () => {
 
         const params = data.cadastroSucesso
@@ -63,7 +63,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT002 - agencia inválida - retorna 422',
-      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
+      { jiraKey: 'SOCT-4162', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
 
         const params = data.agenciaInvalida
 
@@ -96,7 +96,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT003 - conta inválida - retorna 422',
-      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
+      { jiraKey: 'SOCT-4163', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
 
         const params = data.contaInvalida
 
@@ -129,7 +129,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT004 - payload vazio - retorna 400',
-      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
+      { jiraKey: 'SOCT-4164', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
 
         const params = data.payloadVazio
 
@@ -157,7 +157,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT005 - cpf inválido - retorna 400',
-      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
+      { jiraKey: 'SOCT-4165', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
 
         const params = data.cpfInvalido
 
@@ -185,7 +185,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT006 - cadastro duplicado - retorna 422',
-      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
+      { jiraKey: 'SOCT-4166', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
 
         const params = data.cadastroDuplicado
 
