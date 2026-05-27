@@ -6,10 +6,13 @@
   "license": "ISC",
   "author": "",
   "type": "commonjs",
-  "scripts": {
-    "cy:run": "cypress run --env grepTags=@smoke",
-    "open": "cypress open"
-  },
+ 
+"scripts": {
+  "prepare:env": "echo 'No env preparation needed'",
+  "cy:run": "cypress run --env grepTags=@smoke",
+  "open": "cypress open"
+}
+,
   "devDependencies": {
     "@cypress/grep": "^5.1.0",
     "@faker-js/faker": "^8.4.1",
