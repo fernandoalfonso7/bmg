@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "required": ["success", "data", "code"],
+  "properties": {
+    "success": { "type": "boolean" },
+    "data": { "type": ["null", "object", "string"] },
+    "code": { "type": "number" },
+    "notifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": { "type": "string" },
+          "messages": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

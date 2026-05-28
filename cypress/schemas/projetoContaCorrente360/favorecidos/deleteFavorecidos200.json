@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": ["success", "data", "code"],
+  "properties": {
+    "success": { "type": "boolean" },
+    "data": { "type": "string" },
+    "code": { "type": "number" }
+  }
+}
