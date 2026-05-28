@@ -3,20 +3,40 @@ const fs = require("fs-extra");
 const path = require("path");
 const { plugin: cypressGrepPlugin } = require("@cypress/grep/plugin");
 
-// Função para carregar o arquivo de configuração personalizado
-function getConfigurationByFile(file) {
-  const pathToConfigFile = path.resolve(".", "cypress/config", `${file}.json`);
-  return fs.readJson(pathToConfigFile);
+// ✅ Função oficial para carregar config + secrets por ambiente
+async function applyConfigurationByFile(config) {
+  const file = config.env.configFile || "hml";
+
+  const configFolder = path.resolve(".", "cypress/config");
+  const pathToConfigFile = path.join(configFolder, `${file}.json`);
+  const pathToSecretsFile = path.join(configFolder, `${file}-secrets.json`);
+
+  // ✅ Config do ambiente (não sensível)
+  const customConfig = await fs.readJson(pathToConfigFile);
+
+  // ✅ Secrets (se existir)
+  let secretsConfig = {};
+  if (await fs.pathExists(pathToSecretsFile)) {
+    secretsConfig = await fs.readJson(pathToSecretsFile);
+  } else {
+    console.warn(`[Cypress config] Arquivo de secrets não encontrado: ${pathToSecretsFile}`);
+  }
+
+  // ✅ Separação de env e restante
+  const { env: customEnv = {}, ...customConfigWithoutEnv } = customConfig;
+  const { env: secretsEnv = {} } = secretsConfig;
+
+  // ✅ Merge final (ordem correta)
+  Object.assign(config, customConfigWithoutEnv);
+  Object.assign(config.env, customEnv, secretsEnv);
 }
 
 module.exports = defineConfig({
   defaultCommandTimeout: 40000,
-
   watchForFileChanges: false,
   chromeWebSecurity: false,
   screenshotOnRunFailure: false,
 
-  betterRetries: true,
   retries: 1,
 
   viewportWidth: 1280,
@@ -48,7 +68,10 @@ module.exports = defineConfig({
   e2e: {
     async setupNodeEvents(on, config) {
 
-      // ✅ Plugin tags
+      // ✅ 🔥 APLICA CONFIG POR AMBIENTE (CORE DA SOLUÇÃO)
+      await applyConfigurationByFile(config);
+
+      // ✅ Plugin de tags
       cypressGrepPlugin(config);
 
       // ✅ Reporter
@@ -59,6 +82,7 @@ module.exports = defineConfig({
       xrayWriter.register(on);
 
       const xrayJunitUploader = require("./utils/xrayJunitUploader");
+
       on("after:spec", async (spec, results) => {
         try {
           await xrayWriter.writeXrayJunit(spec, results);
@@ -77,34 +101,19 @@ module.exports = defineConfig({
         }
       });
 
-      // ✅ Carrega config custom (hml, dev, etc)
-      const file = config.env.configFile || "hml";
-      const customConfig = await getConfigurationByFile(file);
-
-      // ✅ 🔥 AJUSTE IMPORTANTE (AWS → Cypress ENV)
+      // ✅ Override via variável de ambiente (pipeline / Azure)
       const awsCeatBasicAuth = process.env.Credentials__Apis__Ceat__BasicAuth;
 
-      // ✅ Fallback inteligente
       config.env.ceat_basic_auth =
         awsCeatBasicAuth ||
-        customConfig.env?.ceat_basic_auth ||
         config.env.ceat_basic_auth;
 
-      // ✅ Debug controlado (opcional)
       if (!config.env.ceat_basic_auth) {
-        console.warn("⚠️ ceat_basic_auth NÃO está definido em nenhum lugar");
+        console.warn("⚠️ ceat_basic_auth não está definido em nenhum lugar");
       }
 
-      // ✅ Merge final
-      return {
-        ...config,
-        ...customConfig,
-        env: {
-          ...config.env,
-          ...customConfig.env,
-          ceat_basic_auth: config.env.ceat_basic_auth
-        }
-      };
+      // ✅ RETORNO FINAL (OBRIGATÓRIO)
+      return config;
     },
   }
 });
