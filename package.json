@@ -1,0 +1,27 @@
+{
+  "name": "ceat-automacao-qa",
+  "version": "1.0.0",
+  "description": "projeto base",
+  "main": "index.js",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "scripts": {
+    "cy:run": "cypress run --env grepTags=@smoke,configFile=hml,SEND_RESULTS=true",
+    "prepare:env": "node -e \"const fs = require('fs'); const file = JSON.parse(fs.readFileSync('azure-secrets.json')); const finalContent = file.env ? file.env : file; fs.writeFileSync('cypress.env.json', JSON.stringify(finalContent, null, 2));\"",
+    "open": "cypress open"
+  },
+  "devDependencies": {
+    "@cypress/grep": "^5.1.0",
+    "@faker-js/faker": "^8.4.1",
+    "axios": "^1.15.2",
+    "chai-json-schema": "^1.5.1",
+    "chai-json-schema-ajv": "^5.2.4",
+    "cpf-cnpj-validator": "^1.0.3",
+    "cypress": "13.6.6",
+    "cypress-iframe": "^1.0.1",
+    "cypress-mochawesome-reporter": "^4.0.2",
+    "cypress-plugin-api": "^2.11.2",
+    "cypress-xpath": "^2.0.1"
+  }
+}

@@ -1,0 +1,65 @@
+import { infracaoPixRoutes }
+from '../../../../routes/projetoContaCorrente360/infracaoPix.routes'
+
+Cypress.Commands.add('criarInfracaoPix', (massa, options = {}) => {
+
+  return cy.criarTransacaoPix().then((transacao) => {
+
+    const identificadorFimaFim =
+      transacao.pagamento.content.identificadorFimAFim
+
+    const identificadorTransacao =
+      transacao.pagamento.content.identificadorTransacao
+
+    const idempotencyId =
+      options.idempotencyId || identificadorTransacao
+
+    const dataAberturaAtual = new Date().toISOString()
+
+    cy.log(`ID Transacao: ${identificadorTransacao}`)
+    cy.log(`ID Fim-a-Fim: ${identificadorFimaFim}`)
+    cy.log(`IdempotencyId: ${idempotencyId}`)
+
+    expect(identificadorTransacao).to.eq(idempotencyId)
+
+    cy.wait(6000)
+
+    const body = {
+      idempotencyId,
+      sistemaOrigem: massa.sistemaOrigem,
+      tipoInfracao: massa.tipoInfracao,
+      tipoSituacao: massa.tipoSituacao,
+      detalhesInfracao: massa.detalhesInfracao,
+      identificadorFimaFim,
+      dataAbertura: dataAberturaAtual,
+      reportado: massa.reportado,
+      resultadoTransacao: massa.resultadoTransacao,
+      responsavelAbertura: massa.responsavelAbertura,
+      nomeCliente: massa.nomeCliente
+    }
+
+    return cy.requestGlobal(
+      'POST',
+      Cypress.env('url').ceat.projetoContaCorrente360,
+      infracaoPixRoutes.criarInfracaoPix,
+      {
+        body,
+        auth: {
+          bearer: Cypress.env('authTokenCeat')
+        }
+      }
+    ).then((response) => {
+      console.log('response:', response)
+
+      return {
+        response,
+        identificadorFimaFim,
+        identificadorTransacao,
+        idempotencyId,
+        dataAbertura: dataAberturaAtual
+      }
+    })
+
+  })
+
+})

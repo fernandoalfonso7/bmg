@@ -1,0 +1,12 @@
+pool:
+  name: bmg-eks-front
+
+resources:
+  repositories:
+    - repository: template
+      type: git
+      name: asre/asre-manifests-templates
+      ref: main
+
+extends:
+    template: pipeline/qa/azure-pipelines.yaml@template
