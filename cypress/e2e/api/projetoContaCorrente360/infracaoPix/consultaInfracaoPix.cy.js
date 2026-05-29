@@ -28,7 +28,7 @@ describe('CEAT - Conta Corrente 360', () => {
     }
 
     it('CT01 - Buscar Infracao por agência válida, conta válida e CPF válido com dados - retorna 200',
-      { jiraKey: 'SOCT-3940', tags: ['@api', '@ceat', '@contaCorrente360', '@infracaoPix', '@smoke'] }, () => {
+      { jiraKey: 'SOCT-3940', tags: ['@api', '@ceat', '@contaCorrente360', '@infracaoPix'] }, () => {
 
       const params = consultaInfracoesPixParams.agenciaContaCpfComDados
 

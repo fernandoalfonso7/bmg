@@ -21,7 +21,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it.only('CT01 - Criar infração Pix com dados válidos - retorna 200', 
-      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@infracaoPix', '@smoke'] }, () => {
+      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
       const massa = criarInfracaoPixParams.dadosValidos
 
       cy.criarInfracaoPix(massa).then(({ response }) => {
