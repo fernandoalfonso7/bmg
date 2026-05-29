@@ -102,7 +102,10 @@ module.exports = defineConfig({
       });
 
       // ✅ Override via variável de ambiente (pipeline / Azure)
-      const awsCeatBasicAuth = process.env.Credentials__Apis__Ceat__BasicAuth;
+      const awsCeatBasicAuth =
+        process.env.Credentials__Apis__Ceat__BasicAuth ||
+        process.env.CREDENTIALS__APIS__CEAT__BASICAUTH ||
+        process.env.credentials__apis__ceat__basicauth;
 
       config.env.ceat_basic_auth =
         awsCeatBasicAuth ||
