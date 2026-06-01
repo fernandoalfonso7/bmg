@@ -22,8 +22,6 @@ Cypress.Commands.add('criarInfracaoPix', (massa, options = {}) => {
 
     expect(identificadorTransacao).to.eq(idempotencyId)
 
-    cy.wait(6000)
-
     const body = {
       idempotencyId,
       sistemaOrigem: massa.sistemaOrigem,
@@ -35,7 +33,8 @@ Cypress.Commands.add('criarInfracaoPix', (massa, options = {}) => {
       reportado: massa.reportado,
       resultadoTransacao: massa.resultadoTransacao,
       responsavelAbertura: massa.responsavelAbertura,
-      nomeCliente: massa.nomeCliente
+      nomeCliente: massa.nomeCliente,
+      inscricaoTitular: massa.inscricaoTitular
     }
 
     return cy.requestGlobal(

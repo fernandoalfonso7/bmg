@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Generated schema for Root",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "numeroBeneficio": {
+          "type": "number"
+        },
+        "codigoBanco": {
+          "type": "number"
+        },
+        "agencia": {
+          "type": "number"
+        },
+        "digitoAgencia": {
+          "type": ["string", "null"]
+        },
+        "numeroConta": {
+          "type": "number"
+        },
+        "digitoConta": {
+          "type": ["string", "null"]
+        },
+        "tipoConta": {
+          "type": "number"
+        },
+        "usuario": {
+          "type": ["string", "null"]
+        },
+        "origem": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "numeroBeneficio",
+        "numeroConta"
+      ]
+    },
+    "code": {
+      "type": "number"
+    },
+    "notifications": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": { "type": ["string", "null"] },
+          "key": { "type": ["string", "null"] },
+          "type": { "type": "string", "enum": ["Business", "Exception"] },
+          "messages": {
+            "type": ["array", "null"],
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "success",
+    "data",
+    "code"
+  ]
+}
