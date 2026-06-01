@@ -16,6 +16,8 @@ import './validators/projetoContaCorrente360/favorecidos/ajustarPayloadCadastro.
 import './validators/projetoContaCorrente360/favorecidos/garantirFavorecidoParaExclusao.commands'
 import './validators/projetoContaCorrente360/favorecidos/ajustarPayloadExclusaoFavorecido.commands'
 import './validators/projetoContaCorrente360/favorecidos/garantirFavorecidoParaAtualizacao.commands'
+import './validators/projetoContaCorrente360/tedAutomatico/garantirTedAutomaticoExistente'
+import './validators/projetoContaCorrente360/tedAutomatico/garantirTedAutomaticoInexistente'
 
 // Registra o plugin de filtragem de testes por tags (@cypress/grep)
 const { register: registerCypressGrep } = require('@cypress/grep')

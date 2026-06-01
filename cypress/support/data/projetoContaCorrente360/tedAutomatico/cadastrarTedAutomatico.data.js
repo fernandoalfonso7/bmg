@@ -1,5 +1,6 @@
 export const cadastrarTedAutomaticoData = {
 
+  // ✅ CT001 - Cadastro válido
   cadastroValido: {
     body: {
       numeroBeneficio: 1,
@@ -14,6 +15,7 @@ export const cadastrarTedAutomaticoData = {
     }
   },
 
+  // ✅ CT002 - Cadastro já existente (mesma massa do válido)
   cadastroExistente: {
     body: {
       numeroBeneficio: 1,
@@ -28,6 +30,7 @@ export const cadastrarTedAutomaticoData = {
     }
   },
 
+  // ✅ CT003 - NumeroBeneficio inválido (zero)
   numeroBeneficioZero: {
     body: {
       numeroBeneficio: 0,
@@ -41,13 +44,17 @@ export const cadastrarTedAutomaticoData = {
     }
   },
 
-  semNumeroConta: {
+
+  //  CT004 - Múltiplos campos inválidos (agência, tipoConta, numeroConta)
+  camposInvalidosCombinados: {
     body: {
       numeroBeneficio: 1234567890,
       codigoBanco: 318,
-      agencia: 89,
+      agencia: 0,            // inválido
       digitoAgencia: '0',
-      tipoConta: 1,
+      numeroConta: 0,        // inválido
+      digitoConta: '0',
+      tipoConta: 0,          // inválido
       usuario: 'QA_AUTOMATION',
       origem: 1
     }
