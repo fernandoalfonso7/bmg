@@ -73,6 +73,13 @@ describe('CEAT - Conta Corrente 360', () => {
           'projetoContaCorrente360/contas/postDesbloquearConta422.json',
           response.body
         )
+
+        cy.validarErro422Padrao(response, [
+          {
+            key: 'ContaCorrenteService',
+            messages: ['Campo \"motivo de bloqueio\" deve ser o mesmo informado no cadastro do bloqueio da conta.']
+          }
+        ])
       })
     })
 
@@ -98,6 +105,13 @@ describe('CEAT - Conta Corrente 360', () => {
           'projetoContaCorrente360/contas/postDesbloquearConta422.json',
           response.body
         )
+
+        cy.validarErro422Padrao(response, [
+          {
+            key: 'ContaCorrenteService',
+            messages: ['Agência e conta não existe.']
+          }
+        ])
       })
     })
 
@@ -124,7 +138,28 @@ describe('CEAT - Conta Corrente 360', () => {
           response.body
         )
 
-        cy.validarErro400Padrao(response)
+        cy.validarErro400Padrao(response, [
+          {
+            key: 'Agencia',
+            messages: ['Agência é obrigatória.']
+          },
+          {
+            key: 'NumeroConta',
+            messages: ['NumeroConta é obrigatório.']
+          },
+          {
+            key: 'MotivoBloqueio',
+            messages: ['MotivoBloqueio é obrigatório.']
+          },
+          {
+            key: 'IdOrigemIntegracao',
+            messages: ['IdOrigemIntegracao é obrigatório.']
+          },
+          {
+            key: 'SiglaSistemaOrigem',
+            messages: ['SiglaSistemaOrigem é obrigatória.']
+          }
+        ])
       })
     })
 

@@ -97,14 +97,14 @@ describe('CEAT - Conta Corrente 360', () => {
 
         expect(response.body.success).to.eq(false)
 
-        // validação resiliente para inconsistência da API
         expect(response.body.data).to.be.oneOf([null, undefined])
 
-        expect(response.body.notifications).to.be.an('array')
-
-        // valida mensagem
-        expect(response.body.notifications[0].messages[0])
-          .to.eq('Não há portabilidades para o CPF informado.')
+        cy.validarErro422Padrao(response, [
+          {
+            key: 'PortabilidadeSalarioResponse',
+            messages: ['Não há portabilidades para o CPF informado.']
+          }
+        ])
       })
     })
 

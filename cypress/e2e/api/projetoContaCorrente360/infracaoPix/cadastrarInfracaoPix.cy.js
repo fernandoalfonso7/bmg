@@ -41,124 +41,197 @@ describe('CEAT - Conta Corrente 360', () => {
       })
 
     it('CT02 - Criar infração Pix com payload vazio - retorna 400',
-      { jiraKey: 'SOCT-4263', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
+      { jiraKey: 'SOCT-4263', tags: ['@api', '@ceat', '@infracaoPix'] },
+      () => {
 
-        const massa = criarInfracaoPixParams.dadosVazios
+      const massa = criarInfracaoPixParams.dadosVazios
 
-        cy.requestGlobal(
-          'POST',
-          Cypress.env('url').ceat.projetoContaCorrente360,
-          infracaoPixRoutes.criarInfracaoPix,
+      cy.requestGlobal(
+        'POST',
+        Cypress.env('url').ceat.projetoContaCorrente360,
+        infracaoPixRoutes.criarInfracaoPix,
+        {
+          body: massa,
+          auth: {
+            bearer: Cypress.env('authTokenCeat')
+          },
+          failOnStatusCode: false
+        }
+      ).then((response) => {
+
+        cy.validarStatusCode(response, 400)
+
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/infracaoPix/postInfracaoPix400.json',
+          response.body
+        )
+
+        expect(response.body.success).to.eq(false)
+        expect(response.body.code).to.eq(400)
+
+        cy.validarErro400Padrao(response, [
           {
-            body: massa,
-            auth: {
-              bearer: Cypress.env('authTokenCeat')
-            }
+            key: 'Reportado',
+            messages: [
+              'The Reportado field is required.',
+              'O campo Reportado é obrigatorio.'
+            ]
+          },
+          {
+            key: 'DataAbertura',
+            messages: [
+              'O campo DataAbertura é obrigatorio.'
+            ]
+          },
+          {
+            key: 'TipoInfracao',
+            messages: [
+              'The TipoInfracao field is required.',
+              'O campo TipoInfracao é obrigatorio.'
+            ]
+          },
+          {
+            key: 'TipoSituacao',
+            messages: [
+              'The TipoSituacao field is required.',
+              'O campo TipoSituacao é obrigatorio.'
+            ]
+          },
+          {
+            key: 'IdempotencyId',
+            messages: [
+              'O campo IdempotencyId é obrigatorio.'
+            ]
+          },
+          {
+            key: 'SistemaOrigem',
+            messages: [
+              'The SistemaOrigem field is required.'
+            ]
+          },
+          {
+            key: 'DetalhesInfracao',
+            messages: [
+              'The DetalhesInfracao field is required.',
+              'O campo DetalhesInfracao é obrigatorio.'
+            ]
+          },
+          {
+            key: 'ResultadoTransacao',
+            messages: [
+              'The ResultadoTransacao field is required.',
+              'O campo resultadoTransacao é obrigatorio.'
+            ]
+          },
+          {
+            key: 'ResponsavelAbertura',
+            messages: [
+              'The ResponsavelAbertura field is required.',
+              'O campo ResponsavelAbertura é obrigatorio.'
+            ]
+          },
+          {
+            key: 'IdentificadorFimaFim',
+            messages: [
+              'The IdentificadorFimaFim field is required.',
+              'O campo IdentificadorFimaFim é obrigatorio.'
+            ]
+          },
+          {
+            key: 'InscricaoTitular',
+            messages: [
+              'The InscricaoTitular field is required.',
+              'InscricaoTitular invalido.'
+            ]
           }
-        ).then((response) => {
-
-          cy.validarStatusCode(response, 400)
-
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/infracaoPix/postInfracaoPix400.json',
-            response.body
-          )
-
-          expect(response.body.success).to.eq(false)
-          expect(response.body.code).to.eq(400)
-
-          const keys = response.body.notifications.map(n => n.key)
-
-          expect(keys).to.include('Reportado')
-          expect(keys).to.include('DataAbertura')
-          expect(keys).to.include('TipoInfracao')
-          expect(keys).to.include('TipoSituacao')
-          expect(keys).to.include('IdempotencyId')
-          expect(keys).to.include('SistemaOrigem')
-          expect(keys).to.include('DetalhesInfracao')
-          expect(keys).to.include('ResultadoTransacao')
-          expect(keys).to.include('ResponsavelAbertura')
-          expect(keys).to.include('IdentificadorFimaFim')
-          expect(keys).to.include('InscricaoTitular')
-        })
+        ])
       })
+    })
 
     it('CT03 - Criar infração Pix com idempotencyId duplicado - retorna 422',
-      { jiraKey: 'SOCT-4264', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
+      { jiraKey: 'SOCT-4264', tags: ['@api', '@ceat', '@infracaoPix'] },
+      () => {
 
-        const massa = {
-          ...criarInfracaoPixParams.dadosDuplicados,
-          dataAbertura: new Date().toISOString()
+      const massa = {
+        ...criarInfracaoPixParams.dadosDuplicados,
+        dataAbertura: new Date().toISOString()
+      }
+
+      cy.requestGlobal(
+        'POST',
+        Cypress.env('url').ceat.projetoContaCorrente360,
+        infracaoPixRoutes.criarInfracaoPix,
+        {
+          body: massa,
+          auth: {
+            bearer: Cypress.env('authTokenCeat')
+          },
+          failOnStatusCode: false
         }
+      ).then((response) => {
 
-        cy.requestGlobal(
-          'POST',
-          Cypress.env('url').ceat.projetoContaCorrente360,
-          infracaoPixRoutes.criarInfracaoPix,
+        // ✅ Status + contrato
+        cy.validarStatusCode(response, 422)
+
+        cy.validarSchemaResposta(
+          'projetoContaCorrente360/infracaoPix/postInfracaoPix422.json',
+          response.body
+        )
+
+        expect(response.body.success).to.eq(false)
+        expect(response.body.code).to.eq(422)
+
+        // ✅ Validação padrão 422 (contrato + conteúdo)
+        cy.validarErro422Padrao(response, [
           {
-            body: massa,
-            auth: {
-              bearer: Cypress.env('authTokenCeat')
-            },
-            failOnStatusCode: false
+            key: 'IdempotencyIdDuplicate',
+            messages: [`IdempotencyId ${massa.idempotencyId}`]
           }
-        ).then((response) => {
+        ])
 
-          cy.validarStatusCode(response, 422)
-
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/infracaoPix/postInfracaoPix422.json',
-            response.body
-          )
-
-          expect(response.body.success).to.eq(false)
-          expect(response.body.code).to.eq(422)
-
-          const notification = response.body.notifications[0]
-
-          expect(notification.key).to.eq('IdempotencyIdDuplicate')
-          expect(notification.messages[0]).to.contain(massa.idempotencyId)
-
-          cy.log('Validação de idempotência duplicada realizada com sucesso')
-        })
+        cy.log('Validação de idempotência duplicada realizada com sucesso')
       })
+    })
 
     it('CT04 - Criar infração Pix com inscricaoTitular inválida - retorna 400',
-      { jiraKey: 'SOCT-4265', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
+      { jiraKey: 'SOCT-4265', tags: ['@api', '@ceat', '@infracaoPix'] },
+      () => {
 
-        const massa = {
-          ...criarInfracaoPixParams.dadosInscricaoInvalida,
-          dataAbertura: new Date().toISOString()
+      const massa = {
+        ...criarInfracaoPixParams.dadosInscricaoInvalida,
+        dataAbertura: new Date().toISOString()
+      }
+
+      cy.requestGlobal(
+        'POST',
+        Cypress.env('url').ceat.projetoContaCorrente360,
+        infracaoPixRoutes.criarInfracaoPix,
+        {
+          body: massa,
+          auth: {
+            bearer: Cypress.env('authTokenCeat')
+          },
+          failOnStatusCode: false
         }
+      ).then((response) => {
 
-        cy.requestGlobal(
-          'POST',
-          Cypress.env('url').ceat.projetoContaCorrente360,
-          infracaoPixRoutes.criarInfracaoPix,
+        // ✅ Status
+        cy.validarStatusCode(response, 400)
+
+        expect(response.body.success).to.eq(false)
+        expect(response.body.code).to.eq(400)
+
+        // ✅ Validação padrão 400 (contrato + conteúdo)
+        cy.validarErro400Padrao(response, [
           {
-            body: massa,
-            auth: {
-              bearer: Cypress.env('authTokenCeat')
-            },
-            failOnStatusCode: false
+            key: 'InscricaoTitular',
+            messages: ['InscricaoTitular invalido.']
           }
-        ).then((response) => {
+        ])
 
-          cy.validarStatusCode(response, 400)
-
-          expect(response.body.success).to.eq(false)
-          expect(response.body.code).to.eq(400)
-
-          const notification = response.body.notifications.find(
-            n => n.key === 'InscricaoTitular'
-          )
-
-          expect(notification).to.exist
-          expect(notification.messages[0]).to.contain('invalido')
-
-          cy.log('Validação de inscrição inválida realizada com sucesso')
-        })
+        cy.log('Validação de inscrição inválida realizada com sucesso')
       })
+    })
 
   })
 
