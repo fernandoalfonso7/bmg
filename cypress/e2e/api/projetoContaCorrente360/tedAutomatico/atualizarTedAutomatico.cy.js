@@ -1,4 +1,4 @@
-// @testExecutionKey=SOCT-XXXX
+// @testExecutionKey=SOCT-3619
 
 import { tedAutomaticoRoutes }
   from '../../../../routes/projetoContaCorrente360/tedAutomatico.routes'
@@ -21,7 +21,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT001 - Atualizar TED automático com dados válidos - retorna 200', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-4271',
       tags: ['@api', '@ceat', '@tedAutomatico', '@contaCorrente360', '@smoke', '@e2e']
     }, () => {
 
@@ -58,7 +58,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT002 - Atualizar TED automático com payload vazio - retorna 400', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-4272',
       tags: ['@api', '@ceat', '@tedAutomatico']
     }, () => {
 
@@ -127,7 +127,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT003 - Atualizar TED automático com benefício inexistente - retorna 422', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-4273',
       tags: ['@api', '@ceat', '@tedAutomatico']
     }, () => {
 

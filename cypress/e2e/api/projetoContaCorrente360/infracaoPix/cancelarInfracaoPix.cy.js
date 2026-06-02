@@ -1,4 +1,4 @@
-﻿// @testExecutionKey=SOCT-XXXX
+﻿// @testExecutionKey=SOCT-3619
 
 import { infracaoPixRoutes }
   from '../../../../routes/projetoContaCorrente360/infracaoPix.routes'
@@ -21,7 +21,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT01 - Cancelar Infração Pix com parâmetros válidos - cancelada com sucesso - retorna 200',
-      { jiraKey: 'SOCT-3907', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
+      { jiraKey: 'SOCT-4266', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
 
       const params = cancelarInfracaoPixParams.sucessoCancelamento
 
@@ -43,7 +43,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT02 - Validação Cancelar Infração Pix - parâmetros válidos - status não permite cancelamento - retorna 400',
-      { jiraKey: 'SOCT-3907', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
+      { jiraKey: 'SOCT-4267', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
 
       const params = cancelarInfracaoPixParams.statusNaoPermiteCancelamento
 
@@ -75,7 +75,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT03 - Validação Cancelar Infração Pix - External-Infraction-Id válido e Idempotency-Id inválido - retorna 400',
-      { jiraKey: 'SOCT-3907', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
+      { jiraKey: 'SOCT-4268', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
 
       const params = cancelarInfracaoPixParams.idempotencyInvalido
 
@@ -98,7 +98,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT04 - Validação Cancelar Infração Pix - External-Infraction-Id inválido e Idempotency-Id válido - retorna 400',
-      { jiraKey: 'SOCT-3907', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
+      { jiraKey: 'SOCT-4269', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
 
       const params = cancelarInfracaoPixParams.externalInvalido
 
@@ -121,7 +121,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT05 - Validação Cancelar Infração Pix - External-Infraction-Id inválido e Idempotency-Id inválido - retorna 400',
-      { jiraKey: 'SOCT-3907', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
+      { jiraKey: 'SOCT-4270', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
 
       const params = cancelarInfracaoPixParams.externalInvalido
 

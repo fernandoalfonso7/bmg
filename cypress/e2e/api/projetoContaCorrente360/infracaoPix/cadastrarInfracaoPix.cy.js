@@ -1,4 +1,4 @@
-﻿// @testExecutionKey=SOCT-XXXX
+﻿// @testExecutionKey=SOCT-3619
 
 import { infracaoPixRoutes }
   from '../../../../routes/projetoContaCorrente360/infracaoPix.routes'
@@ -21,7 +21,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT01 - Criar infração Pix com dados válidos - retorna 200',
-      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
+      { jiraKey: 'SOCT-4262', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
 
         const massa = criarInfracaoPixParams.dadosValidos
 
@@ -41,7 +41,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
 
     it('CT02 - Criar infração Pix com payload vazio - retorna 400',
-      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
+      { jiraKey: 'SOCT-4263', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
 
         const massa = criarInfracaoPixParams.dadosVazios
 
@@ -84,7 +84,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
 
     it('CT03 - Criar infração Pix com idempotencyId duplicado - retorna 422',
-      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
+      { jiraKey: 'SOCT-4264', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
 
         const massa = {
           ...criarInfracaoPixParams.dadosDuplicados,
@@ -124,7 +124,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
 
     it('CT04 - Criar infração Pix com inscricaoTitular inválida - retorna 400',
-      { jiraKey: 'SOCT-XXXX', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
+      { jiraKey: 'SOCT-4265', tags: ['@api', '@ceat', '@infracaoPix'] }, () => {
 
         const massa = {
           ...criarInfracaoPixParams.dadosInscricaoInvalida,

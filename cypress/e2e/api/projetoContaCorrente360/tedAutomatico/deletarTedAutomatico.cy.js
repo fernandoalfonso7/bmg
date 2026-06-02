@@ -1,4 +1,4 @@
-// @testExecutionKey=SOCT-XXXX
+// @testExecutionKey=SOCT-3619
 
 import { tedAutomaticoRoutes }
   from '../../../../routes/projetoContaCorrente360/tedAutomatico.routes'
@@ -22,7 +22,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT001 - Deletar TED automático com beneficioId válido - retorna 200', {
 
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-4276',
       tags: ['@api', '@ceat', '@tedAutomatico', '@contaCorrente360', '@smoke', '@e2e']
 
     }, () => {
@@ -65,7 +65,7 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT002 - Deletar TED automático com beneficioId inexistente - retorna 422', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-4277',
       tags: ['@api', '@ceat', '@tedAutomatico', '@contaCorrente360']
     }, () => {
 
