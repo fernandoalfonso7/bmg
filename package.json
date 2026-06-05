@@ -8,6 +8,8 @@
   "type": "commonjs",
   "scripts": {
     "cy:run": "cypress run --env grepTags=@smoke,configFile=hml,SEND_RESULTS=true",
+    "cy:run:hml": "cypress run --env grepTags=@smoke,configFile=hml,SEND_RESULTS=true",
+    "cy:run:uat": "cypress run --env grepTags=@smoke,configFile=uat,SEND_RESULTS=true",
     "prepare:env": "node -e \"const fs = require('fs'); const file = JSON.parse(fs.readFileSync('azure-secrets.json')); const finalContent = file.env ? file.env : file; fs.writeFileSync('cypress.env.json', JSON.stringify(finalContent, null, 2));\"",
     "open": "cypress open"
   },
