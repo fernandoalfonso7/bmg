@@ -3,9 +3,6 @@ const fs = require("fs-extra");
 const path = require("path");
 const { plugin: cypressGrepPlugin } = require("@cypress/grep/plugin");
 
-// ✅ Detecta se está rodando em pipeline
-const isPipeline = !!process.env.BUILD_BUILDID;
-
 // ✅ Carrega config + secrets por ambiente
 async function applyConfigurationByFile(config) {
   const file = config.env.configFile || "hml";
@@ -14,63 +11,82 @@ async function applyConfigurationByFile(config) {
   const pathToConfigFile = path.join(configFolder, `${file}.json`);
   const pathToSecretsFile = path.join(configFolder, `${file}-secrets.json`);
 
-  // ✅ Config base (não sensível)
+  // ✅ Config (não sensível)
   const customConfig = await fs.readJson(pathToConfigFile);
+
+  // ✅ Secrets locais (se existirem)
+  let secretsConfig = {};
+  if (await fs.pathExists(pathToSecretsFile)) {
+    secretsConfig = await fs.readJson(pathToSecretsFile);
+  } else {
+    console.warn(`[Cypress config] Arquivo de secrets não encontrado: ${pathToSecretsFile}`);
+  }
+
+  // ✅ Separação de env
   const { env: customEnv = {}, ...customConfigWithoutEnv } = customConfig;
-
-  let finalEnv = { ...customEnv };
-
-  // ✅ LOCAL → usa arquivo de secrets
-  if (!isPipeline) {
-    if (await fs.pathExists(pathToSecretsFile)) {
-      const secretsConfig = await fs.readJson(pathToSecretsFile);
-      const { env: secretsEnv = {} } = secretsConfig;
-
-      finalEnv = {
-        ...finalEnv,
-        ...secretsEnv
-      };
-    }
-  }
-
-  // ✅ PIPELINE → usa variáveis do AWS
-  if (isPipeline) {
-    finalEnv = {
-      ...finalEnv,
-
-      // CEAT (mapa direto do AWS)
-      "credentials.apis.ceat.username": process.env.CREDENTIALS_APIS_CEAT_USER,
-      "credentials.apis.ceat.password": process.env.CREDENTIALS_APIS_CEAT_PASSWORD,
-
-      // Outros (se necessário)
-      username: process.env.USERNAME,
-      password: process.env.PASSWORD,
-      clientId: process.env.CLIENT_ID,
-      clientSecret: process.env.CLIENT_SECRET,
-    };
-
-    // ✅ 🔥 BLINDAGEM (AQUI ESTÁ A CHAVE)
-    if (!process.env.CREDENTIALS_APIS_CEAT_USER || !process.env.CREDENTIALS_APIS_CEAT_PASSWORD) {
-      throw new Error(`
-❌ ERRO CRÍTICO DE PIPELINE
-
-Credenciais CEAT não foram injetadas pelo AWS / Azure DevOps.
-
-Verifique:
-- get-secrets-variables step
-- Nome das variáveis no AWS
-- Permissões de acesso ao secret
-
-Variáveis esperadas:
-- CREDENTIALS_APIS_CEAT_USER
-- CREDENTIALS_APIS_CEAT_PASSWORD
-      `);
-    }
-  }
+  const { env: secretsEnv = {} } = secretsConfig;
 
   // ✅ Merge final
   Object.assign(config, customConfigWithoutEnv);
-  Object.assign(config.env, finalEnv);
+  Object.assign(config.env, customEnv, secretsEnv);
+
+  // ✅ 🔥 PROTEÇÃO INTELIGENTE (mantendo compatibilidade total)
+  const user =
+    config.env["credentials.apis.ceat.username"] ||
+    config.env.ceat_user;
+
+  const password =
+    config.env["credentials.apis.ceat.password"] ||
+    config.env.ceat_password;
+
+  if (!user || !password) {
+    throw new Error(`
+❌ ERRO DE CONFIGURAÇÃO - CREDENCIAIS CEAT NÃO ENCONTRADAS
+
+Ambiente: ${file}
+
+As credenciais CEAT não foram carregadas corretamente.
+
+--------------------------------------------------
+
+✅ COMO RESOLVER:
+
+👉 Execução LOCAL:
+
+Verifique se existe o arquivo:
+cypress/config/${file}-secrets.json
+
+E se contém:
+{
+  "env": {
+    "credentials.apis.ceat.username": "...",
+    "credentials.apis.ceat.password": "..."
+  }
+}
+
+👉 Execução PIPELINE:
+
+Verifique se as variáveis foram injetadas corretamente:
+
+- ceat_user
+- ceat_password
+
+OU
+
+se são carregadas via cypress.env.json
+
+--------------------------------------------------
+
+💡 POSSÍVEIS CAUSAS:
+
+- Arquivo de secrets não existe
+- Pipeline não injetou variáveis
+- Nome das variáveis divergente
+- Ambiente incorreto (configFile)
+
+--------------------------------------------------
+`);
+  }
 
   return config;
 }
@@ -112,7 +128,7 @@ module.exports = defineConfig({
   e2e: {
     async setupNodeEvents(on, config) {
 
-      // ✅ CORE
+      // ✅ CORE: aplica config por ambiente
       await applyConfigurationByFile(config);
 
       // ✅ Plugin de tags
