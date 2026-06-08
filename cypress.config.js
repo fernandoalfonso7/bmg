@@ -3,6 +3,9 @@ const fs = require("fs-extra");
 const path = require("path");
 const { plugin: cypressGrepPlugin } = require("@cypress/grep/plugin");
 
+// ✅ Detecta se está rodando em pipeline
+const isPipeline = !!process.env.BUILD_BUILDID;
+
 // ✅ Carrega config + secrets por ambiente
 async function applyConfigurationByFile(config) {
   const file = config.env.configFile || "hml";
@@ -11,24 +14,63 @@ async function applyConfigurationByFile(config) {
   const pathToConfigFile = path.join(configFolder, `${file}.json`);
   const pathToSecretsFile = path.join(configFolder, `${file}-secrets.json`);
 
-  // ✅ Config (não sensível)
+  // ✅ Config base (não sensível)
   const customConfig = await fs.readJson(pathToConfigFile);
+  const { env: customEnv = {}, ...customConfigWithoutEnv } = customConfig;
 
-  // ✅ Secrets locais (se existirem)
-  let secretsConfig = {};
-  if (await fs.pathExists(pathToSecretsFile)) {
-    secretsConfig = await fs.readJson(pathToSecretsFile);
-  } else {
-    console.warn(`[Cypress config] Arquivo de secrets não encontrado: ${pathToSecretsFile}`);
+  let finalEnv = { ...customEnv };
+
+  // ✅ LOCAL → usa arquivo de secrets
+  if (!isPipeline) {
+    if (await fs.pathExists(pathToSecretsFile)) {
+      const secretsConfig = await fs.readJson(pathToSecretsFile);
+      const { env: secretsEnv = {} } = secretsConfig;
+
+      finalEnv = {
+        ...finalEnv,
+        ...secretsEnv
+      };
+    }
   }
 
-  // ✅ Separação de env
-  const { env: customEnv = {}, ...customConfigWithoutEnv } = customConfig;
-  const { env: secretsEnv = {} } = secretsConfig;
+  // ✅ PIPELINE → usa variáveis do AWS
+  if (isPipeline) {
+    finalEnv = {
+      ...finalEnv,
 
-  // ✅ Merge final (ordem correta)
+      // CEAT (mapa direto do AWS)
+      "credentials.apis.ceat.username": process.env.CREDENTIALS_APIS_CEAT_USER,
+      "credentials.apis.ceat.password": process.env.CREDENTIALS_APIS_CEAT_PASSWORD,
+
+      // Outros (se necessário)
+      username: process.env.USERNAME,
+      password: process.env.PASSWORD,
+      clientId: process.env.CLIENT_ID,
+      clientSecret: process.env.CLIENT_SECRET,
+    };
+
+    // ✅ 🔥 BLINDAGEM (AQUI ESTÁ A CHAVE)
+    if (!process.env.CREDENTIALS_APIS_CEAT_USER || !process.env.CREDENTIALS_APIS_CEAT_PASSWORD) {
+      throw new Error(`
+❌ ERRO CRÍTICO DE PIPELINE
+
+Credenciais CEAT não foram injetadas pelo AWS / Azure DevOps.
+
+Verifique:
+- get-secrets-variables step
+- Nome das variáveis no AWS
+- Permissões de acesso ao secret
+
+Variáveis esperadas:
+- CREDENTIALS_APIS_CEAT_USER
+- CREDENTIALS_APIS_CEAT_PASSWORD
+      `);
+    }
+  }
+
+  // ✅ Merge final
   Object.assign(config, customConfigWithoutEnv);
-  Object.assign(config.env, customEnv, secretsEnv);
+  Object.assign(config.env, finalEnv);
 
   return config;
 }
@@ -70,7 +112,7 @@ module.exports = defineConfig({
   e2e: {
     async setupNodeEvents(on, config) {
 
-      // ✅ 🔥 CORE: aplica config por ambiente (hml, uat, etc)
+      // ✅ CORE
       await applyConfigurationByFile(config);
 
       // ✅ Plugin de tags
@@ -102,15 +144,6 @@ module.exports = defineConfig({
           console.log("SEND_RESULTS não definido como true. Pulando upload.");
         }
       });
-
-      // ✅ DEBUG opcional (remover depois)
-      if (!config.env.ceat_basic_auth) {
-        console.warn("⚠️ ceat_basic_auth NÃO definido");
-      } else {
-        console.log("✅ ceat_basic_auth carregado com sucesso");
-      }
-
-      // ✅ IMPORTANTE: não usar process.env aqui (pipeline já resolve via cypress.env.json)
 
       return config;
     },
