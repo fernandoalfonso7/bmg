@@ -3,10 +3,12 @@
 import { contasRoutes }
   from '../../../../routes/projetoContaCorrente360/contas.routes'
 
-import { buscarBloqueioContasAgCcParams }
+import { buscarBloqueioContasAgCcParams as data }
   from '../../../../support/data/projetoContaCorrente360/contas/buscarBloqueioContasAgCc.data'
 
 describe('CEAT - Conta Corrente 360', () => {
+
+  const documento = data.documento
 
   context('Grupo: Contas', () => {
 
@@ -21,7 +23,8 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
     it('CT01 - Buscar bloqueio de conta por agência e conta - retorna 200',
-      { jiraKey: 'SOCT-3729',
+      {
+        jiraKey: 'SOCT-3729',
         tags: ['@api', '@ceat','@contaCorrente360', '@contas', '@smoke']
       },
       () => {
@@ -31,8 +34,11 @@ describe('CEAT - Conta Corrente 360', () => {
           Cypress.env('url').ceat.projetoContaCorrente360,
           contasRoutes.buscarBloqueioContasAgCc,
           {
-            qs: buscarBloqueioContasAgCcParams.contaComBloqueio,
-            auth: { bearer: Cypress.env('authTokenCeat') }
+            qs: data.contaComBloqueio,
+            auth: { bearer: Cypress.env('authTokenCeat') },
+            headers: {
+              'X-Api-Documento': documento
+            }
           }
         ).then((response) => {
 
@@ -63,17 +69,22 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
     it('CT02 - Buscar bloqueio de conta sem registros - retorna 204',
-      { jiraKey: 'SOCT-3730',
+      {
+        jiraKey: 'SOCT-3730',
         tags: ['@api', '@ceat', '@contas']
-      }, () => {
+      },
+      () => {
 
         cy.requestGlobal(
           'GET',
           Cypress.env('url').ceat.projetoContaCorrente360,
           contasRoutes.buscarBloqueioContasAgCc,
           {
-            qs: buscarBloqueioContasAgCcParams.contaSemBloqueio,
-            auth: { bearer: Cypress.env('authTokenCeat') }
+            qs: data.contaSemBloqueio,
+            auth: { bearer: Cypress.env('authTokenCeat') },
+            headers: {
+              'X-Api-Documento': documento
+            }
           }
         ).then((response) => {
 
@@ -99,8 +110,11 @@ describe('CEAT - Conta Corrente 360', () => {
           Cypress.env('url').ceat.projetoContaCorrente360,
           contasRoutes.buscarBloqueioContasAgCc,
           {
-            qs: buscarBloqueioContasAgCcParams.agenciaZero,
+            qs: data.agenciaZero,
             auth: { bearer: Cypress.env('authTokenCeat') },
+            headers: {
+              'X-Api-Documento': documento
+            },
             failOnStatusCode: false
           }
         ).then((response) => {
@@ -132,8 +146,11 @@ describe('CEAT - Conta Corrente 360', () => {
           Cypress.env('url').ceat.projetoContaCorrente360,
           contasRoutes.buscarBloqueioContasAgCc,
           {
-            qs: buscarBloqueioContasAgCcParams.agenciaTresDigitos,
+            qs: data.agenciaTresDigitos,
             auth: { bearer: Cypress.env('authTokenCeat') },
+            headers: {
+              'X-Api-Documento': documento
+            },
             failOnStatusCode: false
           }
         ).then((response) => {
@@ -165,8 +182,11 @@ describe('CEAT - Conta Corrente 360', () => {
           Cypress.env('url').ceat.projetoContaCorrente360,
           contasRoutes.buscarBloqueioContasAgCc,
           {
-            qs: buscarBloqueioContasAgCcParams.periodoInvalido,
+            qs: data.periodoInvalido,
             auth: { bearer: Cypress.env('authTokenCeat') },
+            headers: {
+              'X-Api-Documento': documento
+            },
             failOnStatusCode: false
           }
         ).then((response) => {

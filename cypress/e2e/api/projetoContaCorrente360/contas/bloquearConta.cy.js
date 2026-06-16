@@ -3,10 +3,12 @@
 import { contasRoutes } 
   from '../../../../routes/projetoContaCorrente360/contas.routes'
 
-import { bloquearContaPayload }
+import { contasBloqueioData as data }
   from '../../../../support/data/projetoContaCorrente360/contas/bloquearConta.data'
 
 describe('CEAT - Conta Corrente 360', () => {
+
+  const documento = data.documento
 
   context('Grupo: Contas - Bloquear Conta', () => {
 
@@ -25,9 +27,9 @@ describe('CEAT - Conta Corrente 360', () => {
       tags: ['@api', '@ceat', '@contaCorrente360', '@contas', '@smoke']
     }, () => {
 
-      const payload = bloquearContaPayload.bloqueioSucesso
+      const payload = data.bloqueioSucesso.body
 
-      cy.garantirContaDesbloqueada(payload)
+      cy.garantirContaDesbloqueada(payload, documento)
 
       cy.requestGlobal(
         'POST',
@@ -35,7 +37,10 @@ describe('CEAT - Conta Corrente 360', () => {
         contasRoutes.bloquearConta,
         {
           body: payload,
-          auth: { bearer: Cypress.env('authTokenCeat') }
+          auth: { bearer: Cypress.env('authTokenCeat') },
+          headers: {
+            'X-Api-Documento': documento
+          }
         }
       ).then((response) => {
 
@@ -60,8 +65,11 @@ describe('CEAT - Conta Corrente 360', () => {
         Cypress.env('url').ceat.projetoContaCorrente360,
         contasRoutes.bloquearConta,
         {
-          body: bloquearContaPayload.bloqueioJaRealizado,
+          body: data.bloqueioJaRealizado.body,
           auth: { bearer: Cypress.env('authTokenCeat') },
+          headers: {
+            'X-Api-Documento': documento
+          },
           failOnStatusCode: false
         }
       ).then((response) => {
@@ -92,8 +100,11 @@ describe('CEAT - Conta Corrente 360', () => {
         Cypress.env('url').ceat.projetoContaCorrente360,
         contasRoutes.bloquearConta,
         {
-          body: bloquearContaPayload.agenciaContaInvalida,
+          body: data.agenciaContaInvalida.body,
           auth: { bearer: Cypress.env('authTokenCeat') },
+          headers: {
+            'X-Api-Documento': documento
+          },
           failOnStatusCode: false
         }
       ).then((response) => {
@@ -124,8 +135,11 @@ describe('CEAT - Conta Corrente 360', () => {
         Cypress.env('url').ceat.projetoContaCorrente360,
         contasRoutes.bloquearConta,
         {
-          body: bloquearContaPayload.motivoNaoCadastrado,
+          body: data.motivoNaoCadastrado.body,
           auth: { bearer: Cypress.env('authTokenCeat') },
+          headers: {
+            'X-Api-Documento': documento
+          },
           failOnStatusCode: false
         }
       ).then((response) => {
@@ -148,7 +162,7 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    it('CT05 - Validação- Payload vazio - retorna 400', {
+    it('CT05 - Validação - Payload vazio - retorna 400', {
       jiraKey: 'SOCT-3854',
       tags: ['@api', '@ceat', '@contas']
     }, () => {
@@ -158,8 +172,11 @@ describe('CEAT - Conta Corrente 360', () => {
         Cypress.env('url').ceat.projetoContaCorrente360,
         contasRoutes.bloquearConta,
         {
-          body: bloquearContaPayload.payloadVazio,
+          body: data.payloadVazio.body,
           auth: { bearer: Cypress.env('authTokenCeat') },
+          headers: {
+            'X-Api-Documento': documento
+          },
           failOnStatusCode: false
         }
       ).then((response) => {
@@ -172,26 +189,11 @@ describe('CEAT - Conta Corrente 360', () => {
         )
 
         cy.validarErro400Padrao(response, [
-          {
-            key: 'Agencia',
-            messages: ['Agência é obrigatória.']
-          },
-          {
-            key: 'NumeroConta',
-            messages: ['NumeroConta é obrigatório.']
-          },
-          {
-            key: 'MotivoBloqueio',
-            messages: ['MotivoBloqueio é obrigatório.']
-          },
-          {
-            key: 'IdOrigemIntegracao',
-            messages: ['IdOrigemIntegracao é obrigatório.']
-          },
-          {
-            key: 'SiglaSistemaOrigem',
-            messages: ['SiglaSistemaOrigem é obrigatória.']
-          }
+          { key: 'Agencia', messages: ['Agência é obrigatória.'] },
+          { key: 'NumeroConta', messages: ['NumeroConta é obrigatório.'] },
+          { key: 'MotivoBloqueio', messages: ['MotivoBloqueio é obrigatório.'] },
+          { key: 'IdOrigemIntegracao', messages: ['IdOrigemIntegracao é obrigatório.'] },
+          { key: 'SiglaSistemaOrigem', messages: ['SiglaSistemaOrigem é obrigatória.'] }
         ])
       })
     })

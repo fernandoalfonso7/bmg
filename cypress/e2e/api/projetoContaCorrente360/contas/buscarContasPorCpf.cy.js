@@ -112,7 +112,7 @@ describe('CEAT - Conta Corrente 360', () => {
         })
       })
 
-      it('CT04 - Buscar contas por CPF existente - retorna 200 com aplicação de fallback na consulta de benefícios',
+      it('CT04 - Buscar contas por CPF existente - retorna 200 com benefícios FALSE (fallback ativo)',
       { jiraKey: 'SOCT-3907', tags: ['@api', '@ceat', '@contas'] }, () => {
 
       cy.requestGlobal(

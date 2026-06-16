@@ -1,4 +1,9 @@
+const cpfPadrao = '85233564289'
+
 export const buscarBloqueioContasAgCcParams = {
+
+  documento: cpfPadrao,
+
   contaComBloqueio: {
     agencia: 89,
     conta: 111987925,

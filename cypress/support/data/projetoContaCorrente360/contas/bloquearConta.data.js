@@ -1,36 +1,57 @@
-export const bloquearContaPayload = {
+// contasBloqueioData.js
 
+const cpfPadrao = '85233564289'
+
+export const contasBloqueioData = {
+
+  documento: cpfPadrao,
+
+  // CT01 - bloqueio com sucesso
   bloqueioSucesso: {
-    idOrigemIntegracao: 1,
-    agencia: 89,
-    numeroConta: 111987925,
-    motivoBloqueio: 4,
-    siglaSistemaOrigem: "ceat"
+    body: {
+      idOrigemIntegracao: 1,
+      agencia: 89,
+      numeroConta: 111987925,
+      motivoBloqueio: 4,
+      siglaSistemaOrigem: "ceat"
+    }
   },
 
+  // CT02 - conta já bloqueada
   bloqueioJaRealizado: {
-    idOrigemIntegracao: 1,
-    agencia: 89,
-    numeroConta: 111987925,
-    motivoBloqueio: 4,
-    siglaSistemaOrigem: "ceat"
+    body: {
+      idOrigemIntegracao: 1,
+      agencia: 89,
+      numeroConta: 111987925,
+      motivoBloqueio: 4,
+      siglaSistemaOrigem: "ceat"
+    }
   },
 
+  // CT03 - agência inválida
   agenciaContaInvalida: {
-    idOrigemIntegracao: 1,
-    agencia: 891,
-    numeroConta: 111987925,
-    motivoBloqueio: 3,
-    siglaSistemaOrigem: "ceat"
+    body: {
+      idOrigemIntegracao: 1,
+      agencia: 891,
+      numeroConta: 111987925,
+      motivoBloqueio: 3,
+      siglaSistemaOrigem: "ceat"
+    }
   },
 
+  // CT04 - motivo não cadastrado
   motivoNaoCadastrado: {
-    idOrigemIntegracao: 1,
-    agencia: 89,
-    numeroConta: 111987925,
-    motivoBloqueio: 100,
-    siglaSistemaOrigem: "ceat"
+    body: {
+      idOrigemIntegracao: 1,
+      agencia: 89,
+      numeroConta: 111987925,
+      motivoBloqueio: 100,
+      siglaSistemaOrigem: "ceat"
+    }
   },
 
-  payloadVazio: {}
+  // CT05 - payload vazio
+  payloadVazio: {
+    body: {}
+  }
 }

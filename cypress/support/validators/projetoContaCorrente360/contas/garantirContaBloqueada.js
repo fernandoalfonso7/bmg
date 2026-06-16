@@ -1,7 +1,7 @@
 import { contasRoutes }
   from '../../../../routes/projetoContaCorrente360/contas.routes'
 
-Cypress.Commands.add('garantirContaBloqueada', (payload) => {
+Cypress.Commands.add('garantirContaBloqueada', (payload, documento) => {
 
   cy.log(`🔎 Consultando bloqueios da conta ${payload.agencia}/${payload.numeroConta}`)
 
@@ -15,6 +15,9 @@ Cypress.Commands.add('garantirContaBloqueada', (payload) => {
         conta: payload.numeroConta
       },
       auth: { bearer: Cypress.env('authTokenCeat') },
+      headers: {
+        'X-Api-Documento': documento
+      },
       failOnStatusCode: false
     }
   ).then((response) => {
@@ -27,7 +30,7 @@ Cypress.Commands.add('garantirContaBloqueada', (payload) => {
 
     if (!bloqueioExistente) {
 
-      cy.log(`⚠️ Não existe bloqueio com motivo ${payload.motivoBloqueio} → realizando bloqueio`)
+      cy.log(`⚠️ Não existe bloqueio → realizando bloqueio`)
 
       return cy.requestGlobal(
         'POST',
@@ -36,14 +39,22 @@ Cypress.Commands.add('garantirContaBloqueada', (payload) => {
         {
           body: payload,
           auth: { bearer: Cypress.env('authTokenCeat') },
+          headers: {
+            'X-Api-Documento': documento
+          },
           failOnStatusCode: false
         }
-      ).then(() => {
-        cy.log('✅ Bloqueio realizado → pronto para desbloquear')
+      ).then((res) => {
+
+        if (!(res.status === 200 && res.body.success)) {
+          throw new Error(`Erro no bloqueio: ${res.status}`)
+        }
+
+        cy.log('✅ Bloqueio realizado')
       })
 
     } else {
-      cy.log(`✅ Já existe bloqueio com motivo ${payload.motivoBloqueio} → pode seguir para desbloqueio`)
+      cy.log(`✅ Conta já bloqueada`)
     }
 
     return null
