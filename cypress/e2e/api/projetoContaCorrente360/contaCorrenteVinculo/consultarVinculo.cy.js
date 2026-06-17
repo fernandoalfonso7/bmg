@@ -23,7 +23,7 @@ describe('CEAT - Conta Corrente 360', () => {
     // ── Cenários de Sucesso ────────────────────────────────────────────────
 
     it('CT01 - Consultar vínculo por identificador válido - retorna 200', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-4548',
       tags: ['@api', '@ceat', '@contaCorrenteVinculo', '@contaCorrente360', '@smoke', '@e2e']
     }, () => {
 
@@ -50,7 +50,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT02 - Consultar vínculo por agência e conta válidas - retorna 200', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-4549',
       tags: ['@api', '@ceat']
     }, () => {
 
@@ -73,7 +73,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT03 - Consultar vínculo com identificador + agência + conta - retorna 200', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-4550',
       tags: ['@api', '@ceat']
     }, () => {
 
@@ -98,7 +98,7 @@ describe('CEAT - Conta Corrente 360', () => {
     // ── Cenários de Borda ──────────────────────────────────────────────────
 
     it('CT04 - Consultar vínculo por identificador sem vínculo - retorna 204', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-4551',
       tags: ['@api', '@ceat']
     }, () => {
 
@@ -118,7 +118,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT05 - Consultar vínculo por agência e conta sem vínculo - retorna 204', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-4552',
       tags: ['@api', '@ceat']
     }, () => {
 
@@ -140,7 +140,7 @@ describe('CEAT - Conta Corrente 360', () => {
     // ── Cenários Negativos ─────────────────────────────────────────────────
 
     it('CT06 - Consultar vínculo com valores negativos - retorna 400', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-4553',
       tags: ['@api', '@ceat']
     }, () => {
 
@@ -177,7 +177,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
 
     it('CT07 - Consultar vínculo sem parâmetros - retorna 400', {
-      jiraKey: 'SOCT-XXXX',
+      jiraKey: 'SOCT-4554',
       tags: ['@api', '@ceat']
     }, () => {
 

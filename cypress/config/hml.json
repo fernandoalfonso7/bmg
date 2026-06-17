@@ -25,5 +25,16 @@
       "login": 123456,
       "msgRegistroSucesso": "Your registration completed"
     }
+  },
+  "projects": {
+    "projetoContaCorrente360": {
+      "baseUrl": "https://ceat-conta-corrente-360-bff-hml.cloudbmg.app.br",
+      "servers": [
+        {
+          "name": "hml",
+          "url": "https://ceat-conta-corrente-360-bff-hml.cloudbmg.app.br"
+        }
+      ]
+    }
   }
 }

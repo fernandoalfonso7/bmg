@@ -1,1189 +1,911 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Visão 360 IA — Testes Automatizados de Backend com IA + Cypress</title>
-  <style>
-    :root {
-      --bmg-blue:  #003087;
-      --bmg-gold:  #E8B400;
-      --bmg-dark:  #080C18;
-      --border:    #1A2845;
-      --green:     #00C97B;
-      --cyan:      #00D4FF;
-      --purple:    #9B59F8;
-      --red:       #FF4D4D;
-      --text:      #E8EDF5;
-      --muted:     #6B7FA0;
-      --card-bg:   rgba(255,255,255,.025);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visão 360 IA - Apresentação</title>
+    <style>
+        :root {
+            --bmg-blue: #003087;
+            --bmg-gold: #e8b400;
+            --bg: #080c18;
+            --text: #e8edf5;
+            --muted: #9bb0cc;
+            --border: #1a2845;
+            --green: #00c97b;
+            --cyan: #00d4ff;
+            --purple: #9b59f8;
+        }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    html, body {
-      width: 100%; height: 100%;
-      overflow: hidden;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bmg-dark);
-      color: var(--text);
-    }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0f1f 0%, #14213d 100%);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 16px;
+            overflow: hidden;
+        }
 
-    /* ── DECK ── */
-    .deck { width: 100%; height: 100%; position: relative; }
-    .slide {
-      position: absolute; inset: 0;
-      display: flex; flex-direction: column;
-      opacity: 0; pointer-events: none;
-      transition: opacity .4s ease, transform .4s ease;
-      transform: translateX(32px);
-    }
-    .slide.active  { opacity: 1; pointer-events: all; transform: translateX(0); }
-    .slide.out     { opacity: 0; transform: translateX(-32px); }
+        .deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
 
-    /* ── PROGRESS BAR ── */
-    .pbar {
-      position: fixed; top: 0; left: 0; height: 2px;
-      background: linear-gradient(90deg, var(--bmg-blue), var(--bmg-gold), var(--cyan));
-      transition: width .4s ease; z-index: 200;
-    }
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            padding: 60px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
 
-    /* ── NAV ── */
-    .nav {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: 14px;
-      background: rgba(8,12,24,.9); border: 1px solid var(--border);
-      border-radius: 40px; padding: 9px 20px;
-      backdrop-filter: blur(16px); z-index: 100;
-    }
-    .nav button {
-      background: none; border: none; color: var(--muted);
-      font-size: 17px; cursor: pointer; padding: 3px 8px;
-      border-radius: 5px; transition: all .15s;
-    }
-    .nav button:hover  { color: var(--text); background: rgba(255,255,255,.06); }
-    .nav button:disabled { opacity: .2; cursor: default; }
-    .dots { display: flex; gap: 5px; }
-    .dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--border); cursor: pointer; transition: all .2s;
-    }
-    .dot.active { background: var(--bmg-gold); width: 18px; border-radius: 3px; }
-    .counter { font-size: 10px; color: var(--muted); min-width: 32px; text-align: center; }
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
 
-    .key-hint {
-      position: fixed; bottom: 24px; right: 24px;
-      font-size: 10px; color: var(--muted);
-      display: flex; align-items: center; gap: 5px;
-    }
-    kbd {
-      background: rgba(255,255,255,.05); border: 1px solid var(--border);
-      border-radius: 3px; padding: 1px 5px; font-size: 10px;
-    }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: auto;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+        }
 
-    /* ─────────────────────────────────────
-       SHARED COMPONENTS
-    ───────────────────────────────────── */
+        .topbar-brand {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--bmg-gold);
+        }
 
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 56px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(0,0,0,.25);
-      flex-shrink: 0;
-    }
-    .topbar-brand {
-      font-size: 11px; font-weight: 700;
-      letter-spacing: 2.5px; text-transform: uppercase;
-      color: var(--bmg-gold);
-    }
-    .topbar-tag {
-      font-size: 10px; color: var(--muted);
-      background: rgba(255,255,255,.03);
-      border: 1px solid var(--border);
-      padding: 3px 10px; border-radius: 20px;
-    }
+        .topbar-tag {
+            font-size: 13px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
 
-    .body {
-      flex: 1; padding: 0 56px;
-      display: flex; flex-direction: column;
-      justify-content: center; overflow: hidden;
-    }
-    .scroll-body {
-      flex: 1; padding: 0 56px;
-      overflow-y: auto;
-      display: flex; flex-direction: column;
-      padding-top: 24px; padding-bottom: 80px;
-    }
-    .scroll-body::-webkit-scrollbar { width: 3px; }
-    .scroll-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+        .body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
 
-    .stitle { margin-bottom: 24px; }
-    .stitle .eye {
-      font-size: 10px; font-weight: 700;
-      letter-spacing: 3px; text-transform: uppercase;
-      color: var(--bmg-gold); margin-bottom: 8px;
-    }
-    .stitle h2 { font-size: 32px; font-weight: 800; line-height: 1.15; }
-    .stitle h2 em { font-style: normal; color: var(--cyan); }
-    .stitle p { font-size: 13px; color: var(--muted); margin-top: 7px; line-height: 1.65; max-width: 620px; }
+        h1 {
+            font-size: 54px;
+            font-weight: 300;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
 
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px; padding: 20px;
-    }
-    .card h3 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-    .card p  { font-size: 12px; color: var(--muted); line-height: 1.65; }
-    .card-al { border-left: 2px solid var(--bmg-gold); }
+        h1 span {
+            color: var(--bmg-gold);
+            font-weight: 600;
+        }
 
-    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+        h2 {
+            font-size: 42px;
+            font-weight: 300;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
 
-    code {
-      font-family: 'Consolas', monospace;
-      background: rgba(255,255,255,.07);
-      padding: 1px 5px; border-radius: 3px;
-      font-size: 11px; color: var(--cyan);
-    }
+        h2 em {
+            color: var(--bmg-gold);
+            font-style: normal;
+            font-weight: 600;
+        }
 
-    /* ── CODE BLOCKS ── */
-    .demo-json {
-      background: rgba(0,0,0,.45); border: 1px solid var(--border);
-      border-radius: 10px; padding: 16px;
-      font-family: 'Consolas', monospace; font-size: 11px;
-      line-height: 1.75; color: #9BABC8;
-    }
-    pre.demo-json {
-      white-space: pre; overflow-x: auto; margin: 0;
-    }
-    .jk { color: var(--cyan); }
-    .js { color: #F5C518; }
-    .jc { color: var(--muted); }
-    .jkw { color: #C792EA; }
+        h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 16px 0 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text);
+        }
 
-    /* ── FILE SNIPPETS ── */
-    .file-snippet {
-      background: rgba(0,0,0,.35); border: 1px solid var(--border);
-      border-radius: 8px; overflow: hidden;
-    }
-    .file-header {
-      background: rgba(255,255,255,.03);
-      border-bottom: 1px solid var(--border);
-      padding: 7px 12px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .file-name { font-family: 'Consolas', monospace; font-size: 10px; color: var(--cyan); }
-    pre.file-code {
-      font-family: 'Consolas', monospace; font-size: 10.5px;
-      padding: 12px; line-height: 1.7; color: #9BABC8;
-      white-space: pre; overflow-x: auto; overflow-y: auto;
-      max-height: 140px; margin: 0;
-    }
-    pre.file-code::-webkit-scrollbar { width: 2px; height: 2px; }
-    pre.file-code::-webkit-scrollbar-thumb { background: var(--border); }
+        h4 {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 12px 0 6px;
+            color: var(--text);
+        }
 
-    /* ── HERO ── */
-    .hero-wrap {
-      flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center; padding: 40px 80px;
-      position: relative; overflow: hidden;
-    }
-    .hero-bg {
-      position: absolute; inset: 0;
-      background:
-        radial-gradient(ellipse 65% 55% at 50% 40%, rgba(0,48,135,.38) 0%, transparent 70%),
-        radial-gradient(ellipse 35% 35% at 80% 75%, rgba(232,180,0,.06) 0%, transparent 60%);
-    }
-    .hero-label {
-      font-size: 11px; font-weight: 700; letter-spacing: 3px;
-      text-transform: uppercase; color: var(--bmg-gold);
-      margin-bottom: 16px; position: relative; z-index: 1;
-    }
-    .hero-h1 {
-      font-size: 60px; font-weight: 800; line-height: 1.05;
-      position: relative; z-index: 1; margin-bottom: 18px;
-    }
-    .hero-h1 span {
-      background: linear-gradient(90deg, var(--bmg-gold), var(--cyan));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .hero-sub {
-      font-size: 16px; color: var(--muted); max-width: 580px;
-      line-height: 1.75; position: relative; z-index: 1; margin-bottom: 32px;
-    }
-    .hero-tags {
-      display: flex; gap: 10px; flex-wrap: wrap;
-      justify-content: center; position: relative; z-index: 1;
-    }
-    .htag {
-      display: inline-block;
-      border-radius: 4px; padding: 5px 14px;
-      font-size: 11px; font-weight: 700; letter-spacing: .5px;
-    }
-    .htag-b { background: rgba(0,48,135,.25); border: 1px solid rgba(0,80,200,.4); color: #7AB4FF; }
-    .htag-g { background: rgba(232,180,0,.1);  border: 1px solid rgba(232,180,0,.3); color: var(--bmg-gold); }
-    .htag-c { background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.25); color: var(--cyan); }
-    .htag-p { background: rgba(0,201,123,.08); border: 1px solid rgba(0,201,123,.25); color: var(--green); }
+        p {
+            color: var(--muted);
+            line-height: 1.6;
+            margin: 12px 0;
+            font-size: 15px;
+        }
 
-    /* ── ANTES / DEPOIS ── */
-    .ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .ba-col  { border-radius: 12px; padding: 24px 26px; }
-    .ba-before { background: rgba(255,77,77,.04); border: 1px solid rgba(255,77,77,.18); }
-    .ba-after  { background: rgba(0,201,123,.04); border: 1px solid rgba(0,201,123,.18); }
-    .ba-label  {
-      font-size: 10px; font-weight: 700; letter-spacing: 2px;
-      text-transform: uppercase; margin-bottom: 16px;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .ba-before .ba-label { color: var(--red); }
-    .ba-after  .ba-label { color: var(--green); }
-    .ba-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .ba-before .ba-dot { background: var(--red); }
-    .ba-after  .ba-dot { background: var(--green); }
-    .ba-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    .ba-list li {
-      font-size: 13px; line-height: 1.55; padding-left: 12px;
-      border-left: 1px solid rgba(255,255,255,.07);
-      color: var(--text);
-    }
-    .ba-list li strong { color: var(--text); font-weight: 700; }
+        .hero-sub {
+            font-size: 18px;
+            color: var(--muted);
+            margin: 16px 0 0;
+        }
 
-    /* ── PIPELINE ── */
-    .pipe-row {
-      display: flex; align-items: stretch;
-      border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; margin-bottom: 22px;
-    }
-    .pn {
-      flex: 1; padding: 18px 8px; text-align: center;
-      border-right: 1px solid var(--border); position: relative;
-    }
-    .pn:last-child { border-right: none; }
-    .pn-num  { font-size: 10px; font-weight: 700; color: var(--bmg-gold); margin-bottom: 8px; letter-spacing: 1px; }
-    .pn-name { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
-    .pn-desc { font-size: 10px; color: var(--muted); line-height: 1.45; }
-    .pn::after {
-      content: '›'; position: absolute; right: -7px; top: 50%;
-      transform: translateY(-50%); font-size: 13px; color: var(--border); z-index: 1;
-    }
-    .pn:last-child::after { display: none; }
+        .info-box {
+            background: rgba(0, 80, 200, 0.08);
+            border: 1px solid rgba(0, 80, 200, 0.2);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 24px;
+            color: var(--text);
+            font-size: 14px;
+        }
 
-    /* ── STEPS ── */
-    .steps { display: flex; flex-direction: column; gap: 14px; }
-    .step  { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
-    .snum  {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--bmg-blue), #0055DD);
-      border: 1px solid rgba(0,80,200,.4);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 15px; font-weight: 800; color: var(--bmg-gold);
-      flex-shrink: 0;
-    }
-    .scontent h4 { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
-    .scontent p  { font-size: 12px; color: var(--muted); line-height: 1.65; }
+        .card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 12px 0;
+        }
 
-    /* ── DEMO ── */
-    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
-    .out-list  { display: flex; flex-direction: column; gap: 7px; }
-    .out-row {
-      display: flex; align-items: center; gap: 10px;
-      background: rgba(0,201,123,.03); border: 1px solid rgba(0,201,123,.12);
-      border-radius: 7px; padding: 9px 12px; font-size: 11px;
-    }
-    .out-mark { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
-    .out-path { font-family: 'Consolas', monospace; color: var(--muted); flex: 1; }
-    .out-path strong { color: var(--text); }
-    .out-tag {
-      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px;
-      background: rgba(0,201,123,.1); border: 1px solid rgba(0,201,123,.25); color: var(--green);
-    }
-    .info-box {
-      margin-top: 12px; padding: 11px 14px;
-      border-radius: 8px; font-size: 12px; line-height: 1.6;
-    }
-    .info-blue  { background: rgba(0,212,255,.03); border: 1px solid rgba(0,212,255,.12); color: var(--muted); }
-    .info-green { background: rgba(0,201,123,.03); border: 1px solid rgba(0,201,123,.12); color: var(--muted); }
-    .info-box strong { color: var(--text); }
+        .g2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
 
-    /* ── BENEFÍCIOS TABLE ── */
-    .btable { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .btable th {
-      text-align: left; font-size: 10px; font-weight: 700;
-      letter-spacing: 1.5px; text-transform: uppercase;
-      color: var(--muted); padding: 0 14px 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .btable td { padding: 11px 14px; border-bottom: 1px solid rgba(26,40,69,.5); vertical-align: top; }
-    .btable tr:last-child td { border-bottom: none; }
-    .btable tr:hover td { background: rgba(255,255,255,.018); }
-    .btag {
-      display: inline-block; font-size: 10px; font-weight: 700;
-      padding: 2px 8px; border-radius: 3px;
-    }
-    .btag-t { background: rgba(0,201,123,.08); border: 1px solid rgba(0,201,123,.25); color: var(--green); }
-    .btag-q { background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.25); color: var(--cyan); }
-    .btag-p { background: rgba(155,89,248,.08); border: 1px solid rgba(155,89,248,.25); color: var(--purple); }
+        .g3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 24px;
+        }
 
-    /* ── DIVISÃO ── */
-    .split-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .split-card { border-radius: 14px; padding: 28px 32px; }
-    .split-ia { background: rgba(0,80,200,.08); border: 1px solid rgba(0,80,200,.25); }
-    .split-qa { background: rgba(232,180,0,.06); border: 1px solid rgba(232,180,0,.22); }
-    .split-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
-    .split-card .sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.05); }
-    .split-ia h3 { color: var(--cyan); }
-    .split-qa h3 { color: var(--bmg-gold); }
-    .split-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-    .split-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.5; }
-    .split-list li .lm { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
-    .split-ia .lm { background: var(--cyan); }
-    .split-qa .lm { background: var(--bmg-gold); }
+        .footer-note {
+            text-align: right;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: auto;
+        }
 
-    /* ── MÉTRICAS ── */
-    .metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 22px; }
-    .metric {
-      background: var(--card-bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 20px; text-align: center;
-    }
-    .mval { font-size: 40px; font-weight: 800; line-height: 1; margin-bottom: 6px; }
-    .mlbl { font-size: 11px; color: var(--muted); line-height: 1.45; }
-    .mv-g  { background: linear-gradient(90deg,var(--bmg-gold),#FFD94D); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
-    .mv-gr { color: var(--green); }
-    .mv-c  { color: var(--cyan); }
-    .mv-p  { color: var(--purple); }
+        /* Navigation */
+        .nav {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 999;
+        }
 
-    /* ── CTA ── */
-    .cta-wrap {
-      flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center; padding: 40px 80px;
-      position: relative; overflow: hidden;
-    }
-    .cta-bg {
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse 55% 50% at 50% 50%, rgba(0,48,135,.38) 0%, transparent 70%);
-    }
-    .cta-h { font-size: 46px; font-weight: 800; margin-bottom: 14px; position: relative; z-index: 1; }
-    .cta-h span {
-      background: linear-gradient(90deg, var(--bmg-gold), var(--cyan));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .cta-sub { font-size: 15px; color: var(--muted); max-width: 560px; line-height: 1.75; position: relative; z-index: 1; margin-bottom: 36px; }
-    .cta-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; max-width: 720px; position: relative; z-index: 1; }
-    .cta-card { background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 10px; padding: 20px; text-align: left; }
-    .cta-card .cnum { font-size: 24px; font-weight: 800; color: var(--bmg-gold); margin-bottom: 10px; }
-    .cta-card h4    { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
-    .cta-card p     { font-size: 11px; color: var(--muted); line-height: 1.6; }
-    .cta-note       { margin-top: 24px; font-size: 11px; color: var(--muted); position: relative; z-index: 1; }
-  </style>
+        .nav button {
+            background: rgba(232, 180, 0, 0.9);
+            border: none;
+            color: #000;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .nav button:hover:not(:disabled) {
+            background: var(--bmg-gold);
+            transform: scale(1.05);
+        }
+
+        .nav button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .dots {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 1px solid var(--muted);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: var(--bmg-gold);
+            border-color: var(--bmg-gold);
+            transform: scale(1.2);
+        }
+
+        .counter {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        code {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--bmg-gold);
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        pre {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            color: var(--text);
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 1200px) {
+            .g2, .g3 { grid-template-columns: 1fr; }
+            .slide { padding: 40px 60px; }
+        }
+    </style>
 </head>
 <body>
+    <div class="deck">
+        <!-- SLIDE 1: HERO -->
+        <section class="slide active" id="s0">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">Apresentação</div>
+            </div>
+            <div class="body">
+                <h1>Testes Automatizados de Backend <span>com IA + Cypress</span></h1>
+                <p class="hero-sub">Utilizando o <strong style="color: var(--text);">Visão 360 IA</strong></p>
+                <p class="hero-sub">Geração automatizada de testes Cypress para APIs backend</p>
+            </div>
+            <div class="footer-note">CEAT | Banco BMG | Jun 2026</div>
+        </section>
 
-<div class="pbar" id="pbar"></div>
-<div class="deck" id="deck">
+        <!-- SLIDE 2: O QUE É -->
+        <section class="slide" id="s1">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">Conceito</div>
+            </div>
+            <div class="body">
+                <h2>Primeiro: O que é <em>Visão 360 IA</em></h2>
+                <p>Plataforma de prompts e agentes para padronizar entregas técnicas com IA</p>
+                <div class="g3">
+                    <div class="card">
+                        <h4>📋 Sistema de Prompts</h4>
+                        <p>Instruções versionadas com regras do time, sem improviso.</p>
+                    </div>
+                    <div class="card">
+                        <h4>🔄 Pipeline de Agentes</h4>
+                        <p>Orchestrator até Reviewer, em sequência fixa e controlada.</p>
+                    </div>
+                    <div class="card">
+                        <h4>🛡️ Anti-Alucinação</h4>
+                        <p>Sem inventar endpoints, mensagens ou sobrescrita de dados.</p>
+                    </div>
+                    <div class="card">
+                        <h4>📖 Swagger Direto</h4>
+                        <p>Lê contratos reais do swagger.json, não especulação.</p>
+                    </div>
+                    <div class="card">
+                        <h4>📦 Convenções</h4>
+                        <p>Gera no padrão do projeto: pastas, nomes, comandos.</p>
+                    </div>
+                    <div class="card">
+                        <h4>✓ Artefatos Prontos</h4>
+                        <p>Spec, routes, schemas, data e Jira metadata - usável logo.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-<!-- ══════════════════════════════════════
-     SLIDE 1 — HERO
-═══════════════════════════════════════ -->
-<div class="slide active" id="s0">
-  <div class="topbar">
-    <div class="topbar-brand">Visão 360 IA</div>
-    <div class="topbar-tag">Automação de Testes · CEAT · Jun 2026</div>
-  </div>
-  <div class="hero-wrap">
-    <div class="hero-bg"></div>
-    <h1 class="hero-h1" style="font-size:48px">Testes Automatizados de Backend <span>com IA + Cypress</span></h1>
-    <p style="font-size:17px;color:var(--muted);margin-bottom:20px;position:relative;z-index:1;letter-spacing:.5px">
-      utilizando o <strong style="color:var(--text);font-weight:700">Visão 360 IA</strong>
-    </p>
-    <p class="hero-sub">
-      Geração automatizada de testes Cypress para APIs backend
-    </p>
-  </div>
-</div>
+        <!-- SLIDE 3: APLICADO AOS TESTES -->
+        <section class="slide" id="s2">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">Aplicação</div>
+            </div>
+            <div class="body">
+                <h2>Visão 360 IA aplicado aos <em>testes backend</em></h2>
+                <p>Como o sistema resolve o problema na prática do QA Cypress</p>
+                <div class="g2">
+                    <div class="card">
+                        <h4>🎯 Entrada: JSON Estruturado</h4>
+                        <p>QA passa project, controller, swagger URL e endpoints. Ponto.</p>
+                    </div>
+                    <div class="card">
+                        <h4>⚙️ Processamento: 7 Agentes</h4>
+                        <p>Cada agente especializado em uma função: especificação, rota, validação...</p>
+                    </div>
+                    <div class="card">
+                        <h4>📊 Saída: Artefatos Cypress</h4>
+                        <p>Spec, routes, schemas, data files - tudo gerado e pronto para rodar.</p>
+                    </div>
+                    <div class="card">
+                        <h4>🔍 Controle: Anti-Alucinação</h4>
+                        <p>Cada agente valida saída anterior. Sem erros de IA soltos.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-<!-- ══════════════════════════════════════
-     SLIDE 2 — O PROBLEMA
-═══════════════════════════════════════ -->
-<div class="slide" id="s1">
-  <div class="topbar">
-    <div class="topbar-brand">Visão 360 IA</div>
-    <div class="topbar-tag">O Problema</div>
-  </div>
-  <div class="body">
-    <div class="stitle">
-      <div class="eye">Contexto</div>
-      <h2>Cobrir um novo endpoint com testes — <em>antes e depois</em></h2>
-      <p>O trabalho existia antes. A questão é quanto tempo, padronização e atenção ele consumia.</p>
-    </div>
-    <div class="ba-grid">
-      <div class="ba-col ba-before">
-        <div class="ba-label"><div class="ba-dot"></div>Cenário anterior</div>
-        <ul class="ba-list">
-          <li><strong>Testes inconsistentes</strong> — cada entrega tinha estrutura diferente</li>
-          <li><strong>Falta de padrão</strong> — cada QA seguia sua própria organização de arquivos</li>
-          <li><strong>Erros não validados corretamente</strong> — status 200 passava mesmo com body incorreto</li>
-          <li><strong>Código difícil de manter</strong> — sem separação entre spec, routes, schemas e massas</li>
-          <li><strong>Diferença entre squads</strong> — conhecimento do padrão restrito a quem estava há mais tempo</li>
-        </ul>
-      </div>
-      <div class="ba-col ba-after">
-        <div class="ba-label"><div class="ba-dot"></div>Com Visão 360 IA</div>
-        <ul class="ba-list">
-          <li>Estrutura <strong>sempre igual</strong> — convenções do projeto encapsuladas no prompt</li>
-          <li>Padrão único para toda a equipe — qualquer QA gera o mesmo artefato</li>
-          <li>Validação em três camadas: <strong>status code + schema + mensagens de erro</strong></li>
-          <li>Separação obrigatória: <code>e2e/</code>, <code>routes/</code>, <code>schemas/</code>, <code>data/</code></li>
-          <li>Onboarding mais rápido — o padrão está no sistema, não só na memória do time</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</div>
+        <!-- SLIDE 4: ARQUITETURA -->
+        <section class="slide" id="s3">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">Arquitetura</div>
+            </div>
+            <div class="body">
+                <h2>Cypress com <em>separação de responsabilidades</em></h2>
+                <p>Estrutura de pastas gerada pelo Visão 360 IA</p>
+                <div class="g2">
+                    <div class="card">
+                        <h4>📂 Estrutura Padrão</h4>
+                        <pre>e2e/api/
+  └── *.cy.js (specs)
+routes/
+  └── *.routes.js
+schemas/
+  └── *.json
+support/
+  ├── data/
+  │   └── *.data.js
+  └── validators/
+      └── *.js
+config/
+  └── hml.json</pre>
+                    </div>
+                    <div class="card">
+                        <h4>📋 Responsabilidades</h4>
+                        <p><strong style="color: var(--bmg-gold);">e2e/api/</strong> - Specs e asserções</p>
+                        <p><strong style="color: var(--bmg-gold);">routes/</strong> - Endpoints mapeados</p>
+                        <p><strong style="color: var(--bmg-gold);">schemas/</strong> - Validação por status</p>
+                        <p><strong style="color: var(--bmg-gold);">support/data/</strong> - Massas de teste</p>
+                        <p><strong style="color: var(--bmg-gold);">support/validators/</strong> - Comandos custom</p>
+                        <p><strong style="color: var(--bmg-gold);">config/</strong> - URLs e ambientes</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-<!-- ══════════════════════════════════════
-     SLIDE 3 — A SOLUÇÃO
-═══════════════════════════════════════ -->
-<div class="slide" id="s2">
-  <div class="topbar">
-    <div class="topbar-brand">Visão 360 IA</div>
-    <div class="topbar-tag">A Solução</div>
-  </div>
-  <div class="body">
-    <div class="stitle">
-      <div class="eye">Abordagem Adotada</div>
-      <h2>Framework padronizado + fluxo guiado + <em>validação rigorosa</em></h2>
-      <p>Não é apenas usar IA — é encapsular as melhores práticas do time em um processo que qualquer QA pode executar com consistência.</p>
-    </div>
-    <div class="g2">
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="card card-al">
-          <h3>Estrutura obrigatória</h3>
-          <p>Cada artefato tem uma pasta, um nome e uma responsabilidade definida. Nenhum arquivo é gerado fora do padrão do projeto <code>ceat-automacao-qa</code>.</p>
-        </div>
-        <div class="card card-al">
-          <h3>Processo step-by-step</h3>
-          <p>Pipeline de 7 agentes: nenhuma etapa é pulada. Planejamento → especificação → implementação → validação → revisão.</p>
-        </div>
-        <div class="card card-al">
-          <h3>Validação forte em cada cenário</h3>
-          <p>Todo teste valida três camadas: <strong>status code</strong>, <strong>schema de resposta</strong> via JSON Schema e <strong>mensagens de erro</strong> nos cenários negativos (400/422).</p>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="card" style="border-color:rgba(0,201,123,.22);background:rgba(0,201,123,.03)">
-          <h3 style="color:var(--green)">IA como acelerador — não substituto</h3>
-          <p>A IA elimina o trabalho repetitivo: estrutura de arquivos, imports, comandos, schemas extraídos diretamente do Swagger. O QA mantém a responsabilidade pelo julgamento de negócio — massas reais, regras do domínio, mensagens confirmadas em ambiente.</p>
-        </div>
-        <div class="card" style="border-color:rgba(232,180,0,.22);background:rgba(232,180,0,.03)">
-          <h3 style="color:var(--bmg-gold)">Baseado no template CEAT</h3>
-          <p>As convenções do projeto estão encapsuladas: comandos customizados (<code>cy.requestGlobal</code>, <code>cy.gerarTokenCeat</code>, <code>cy.validarSchemaResposta</code>), envelope-padrão de erros 400/422 e estrutura de pastas com namespacing por projeto.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+        <!-- SLIDE 5: PIPELINE -->
+        <section class="slide" id="s4">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">Pipeline</div>
+            </div>
+            <div class="body">
+                <h2>Pipeline de <em>7 Agentes Sequenciais</em></h2>
+                <p>Cada um valida a saída do anterior antes de gerar a sua</p>
+                <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; margin-top: 28px;">
+                    <div class="card" style="text-align: center;">
+                        <div style="font-size: 24px; margin-bottom: 8px;">1️⃣</div>
+                        <h4 style="font-size: 13px; margin: 0;">Spec</h4>
+                        <p style="font-size: 12px; margin: 4px 0;">Cenários</p>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: center;">→</div>
+                    <div class="card" style="text-align: center;">
+                        <div style="font-size: 24px; margin-bottom: 8px;">2️⃣</div>
+                        <h4 style="font-size: 13px; margin: 0;">Routes</h4>
+                        <p style="font-size: 12px; margin: 4px 0;">Endpoints</p>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: center;">→</div>
+                    <div class="card" style="text-align: center;">
+                        <div style="font-size: 24px; margin-bottom: 8px;">3️⃣</div>
+                        <h4 style="font-size: 13px; margin: 0;">Schemas</h4>
+                        <p style="font-size: 12px; margin: 4px 0;">Validação</p>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: center;">→</div>
+                    <div class="card" style="text-align: center;">
+                        <div style="font-size: 24px; margin-bottom: 8px;">4️⃣</div>
+                        <h4 style="font-size: 13px; margin: 0;">Data</h4>
+                        <p style="font-size: 12px; margin: 4px 0;">Massas</p>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px;">
+                    <div class="card" style="text-align: center;">
+                        <div style="font-size: 24px; margin-bottom: 8px;">5️⃣</div>
+                        <h4 style="font-size: 13px; margin: 0;">Metadata</h4>
+                        <p style="font-size: 12px; margin: 4px 0;">Jira Link</p>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: center;">→</div>
+                    <div class="card" style="text-align: center;">
+                        <div style="font-size: 24px; margin-bottom: 8px;">✓</div>
+                        <h4 style="font-size: 13px; margin: 0;">Pronto</h4>
+                        <p style="font-size: 12px; margin: 4px 0;">Execute</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-<!-- ══════════════════════════════════════
-     SLIDE 4 — ARQUITETURA DO TESTE
-═══════════════════════════════════════ -->
-<div class="slide" id="s3">
-  <div class="topbar">
-    <div class="topbar-brand">Visão 360 IA</div>
-    <div class="topbar-tag">Arquitetura do Teste</div>
-  </div>
-  <div class="body">
-    <div class="stitle">
-      <div class="eye">Estrutura do Projeto</div>
-      <h2>Cypress com <em>separação de responsabilidades</em></h2>
-      <p>Cada camada tem um propósito único. A IA gera cada arquivo no lugar certo, com a estrutura correta do projeto.</p>
-    </div>
-    <div class="g2">
-      <div>
-        <div class="topbar-tag" style="display:inline-block;margin-bottom:14px">Estrutura de pastas gerada</div>
-<pre class="demo-json"><span style="color:var(--bmg-gold);font-weight:700">cypress/</span>
-│
-├── <span style="color:var(--cyan)">e2e/api/</span>
+        <!-- SLIDE 6: COMO USAR -->
+        <section class="slide" id="s5">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">Como Usar</div>
+            </div>
+            <div class="body">
+                <h2>Como o QA <em>usa</em> no dia a dia</h2>
+                <p>4 passos simples. Menos de 5 minutos do JSON ao teste pronto.</p>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 32px; align-items: start;">
+                    <div style="text-align: center;">
+                        <div style="width: 70px; height: 70px; margin: 0 auto 16px; border-radius: 50%; background: linear-gradient(135deg, rgba(232,180,0,0.2), rgba(0,212,255,0.1)); border: 2px solid rgba(232,180,0,0.4); display: flex; align-items: center; justify-content: center; font-size: 28px;">⚙</div>
+                        <h4 style="font-size: 13px; color: var(--bmg-gold); margin: 0 0 8px;">PASSO 1</h4>
+                        <p style="font-size: 13px; margin: 0;">Abra o Copilot e referencie:</p>
+                        <code style="display: block; margin-top: 8px; font-size: 10px;">#file:visao360-automation.prompt.md</code>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: center;">
+                        <div style="width: 2px; height: 100px; background: linear-gradient(180deg, var(--bmg-gold), transparent);"></div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 70px; height: 70px; margin: 0 auto 16px; border-radius: 50%; background: linear-gradient(135deg, rgba(232,180,0,0.2), rgba(0,212,255,0.1)); border: 2px solid rgba(232,180,0,0.4); display: flex; align-items: center; justify-content: center; font-size: 28px;">📋</div>
+                        <h4 style="font-size: 13px; color: var(--bmg-gold); margin: 0 0 8px;">PASSO 2</h4>
+                        <p style="font-size: 13px; margin: 0;">Passe o JSON de entrada:</p>
+                        <code style="display: block; margin-top: 8px; font-size: 10px;">project, controller,<br/>swaggerUrl</code>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: center;">
+                        <div style="width: 2px; height: 100px; background: linear-gradient(180deg, var(--bmg-gold), transparent);"></div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 70px; height: 70px; margin: 0 auto 16px; border-radius: 50%; background: linear-gradient(135deg, rgba(232,180,0,0.2), rgba(0,212,255,0.1)); border: 2px solid rgba(232,180,0,0.4); display: flex; align-items: center; justify-content: center; font-size: 28px;">🔍</div>
+                        <h4 style="font-size: 13px; color: var(--bmg-gold); margin: 0 0 8px;">PASSO 3</h4>
+                        <p style="font-size: 13px; margin: 0;">Revise os artefatos:</p>
+                        <code style="display: block; margin-top: 8px; font-size: 10px;">Atualize dados HML</code>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: center;">
+                        <div style="width: 2px; height: 100px; background: linear-gradient(180deg, var(--bmg-gold), transparent);"></div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 70px; height: 70px; margin: 0 auto 16px; border-radius: 50%; background: linear-gradient(135deg, rgba(0,201,123,0.2), rgba(232,180,0,0.1)); border: 2px solid rgba(0,201,123,0.4); display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--green);">✓</div>
+                        <h4 style="font-size: 13px; color: var(--green); margin: 0 0 8px;">PRONTO!</h4>
+                        <p style="font-size: 13px; margin: 0;">Execute no Cypress:</p>
+                        <code style="display: block; margin-top: 8px; font-size: 10px; color: var(--green);">cypress run</code>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: JSON TEMPLATE - INTERATIVO -->
+        <section class="slide" id="s6">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">JSON Input</div>
+            </div>
+            <div class="body">
+                <h2>JSON de Input para o <em>Prompt</em></h2>
+                <p>Clique nos campos para ver a explicação</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px;">
+                    <!-- JSON à esquerda -->
+                    <div class="card">
+                        <h4>📋 Payload Completo</h4>
+                        <pre style="font-size: 11px; margin: 0;">{
+  "workflowId": "wf-automation-1234567890",
+  "action": "feature",
+  "stack": "automation",
+  "outputPath": "C:\\cypress",
+  "project": "projetoContaCorrente360",
+  "group": "smoke",
+  "controller": "conta-corrente-vinculo",
+  "resource": "vinculo",
+  "swaggerUrl": "https://ceat-conta-corrente-360-bff-hml.cloudbmg.app.br/swagger/v1/swagger.json",
+  "endpoints": ["GET /v1/conta-corrente-vinculo"],
+  "jiraKey": "SOCT-XXXX",
+  "tags": ["smoke", "e2e"]
+}</pre>
+                    </div>
+
+                    <!-- Pílulas e explicação à direita -->
+                    <div>
+                        <h4>📌 Clique em um campo</h4>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0;">
+                            <button class="field-pill active" data-field="workflowId" style="background: var(--bmg-gold); color: #000; border: none; padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 11px;">workflowId</button>
+                            <button class="field-pill" data-field="action" style="background: rgba(232,180,0,0.2); color: var(--text); border: 1px solid var(--bmg-gold); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 11px;">action</button>
+                            <button class="field-pill" data-field="stack" style="background: rgba(232,180,0,0.2); color: var(--text); border: 1px solid var(--bmg-gold); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 11px;">stack</button>
+                            <button class="field-pill" data-field="outputPath" style="background: rgba(232,180,0,0.2); color: var(--text); border: 1px solid var(--bmg-gold); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 11px;">outputPath</button>
+                            <button class="field-pill" data-field="project" style="background: rgba(232,180,0,0.2); color: var(--text); border: 1px solid var(--bmg-gold); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 11px;">project</button>
+                            <button class="field-pill" data-field="group" style="background: rgba(232,180,0,0.2); color: var(--text); border: 1px solid var(--bmg-gold); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 11px;">group</button>
+                            <button class="field-pill" data-field="controller" style="background: rgba(232,180,0,0.2); color: var(--text); border: 1px solid var(--bmg-gold); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 11px;">controller</button>
+                            <button class="field-pill" data-field="resource" style="background: rgba(232,180,0,0.2); color: var(--text); border: 1px solid var(--bmg-gold); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 11px;">resource</button>
+                            <button class="field-pill" data-field="swaggerUrl" style="background: rgba(232,180,0,0.2); color: var(--text); border: 1px solid var(--bmg-gold); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 11px;">swaggerUrl</button>
+                            <button class="field-pill" data-field="endpoints" style="background: rgba(232,180,0,0.2); color: var(--text); border: 1px solid var(--bmg-gold); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 11px;">endpoints</button>
+                            <button class="field-pill" data-field="jiraKey" style="background: rgba(232,180,0,0.2); color: var(--text); border: 1px solid var(--bmg-gold); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 11px;">jiraKey</button>
+                            <button class="field-pill" data-field="tags" style="background: rgba(232,180,0,0.2); color: var(--text); border: 1px solid var(--bmg-gold); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 11px;">tags</button>
+                        </div>
+
+                        <!-- Area de explicação dinâmica -->
+                        <div class="card" style="margin-top: 16px; min-height: 120px;">
+                            <div id="fieldExplanation">
+                                <h4 style="color: var(--bmg-gold); margin: 0 0 8px;">workflowId</h4>
+                                <p style="margin: 0; font-size: 13px;">ID único da execução do workflow. Gerado automaticamente com timestamp.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: DEMO REAL -->
+        <section class="slide" id="s7">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">Demo Real</div>
+            </div>
+            <div class="body">
+                <h2>De um JSON de entrada para <em>artefatos prontos</em></h2>
+                <p>Exemplo real: fluxo conta-corrente-vinculo do projetoContaCorrente360</p>
+                <div class="g2">
+                    <div class="card">
+                        <h4>📥 Input JSON</h4>
+                        <pre>{
+  "project": "projetoContaCorrente360",
+  "controller": "conta-corrente-vinculo",
+  "endpoints": ["GET /v1/conta-corrente-vinculo"],
+  "jiraKey": "SOCT-1234",
+  "tags": ["smoke"]
+}</pre>
+                    </div>
+                    <div class="card">
+                        <h4>📤 Saída (Artefatos)</h4>
+                        <p><strong style="color: var(--bmg-gold);">Spec:</strong> consultarVinculo.cy.js<br/><small style="color: var(--muted);">Cenários de sucesso, 400, 422</small></p>
+                        <p><strong style="color: var(--bmg-gold);">Routes:</strong> conta-corrente-vinculo.routes.js<br/><small style="color: var(--muted);">GET /v1/conta-corrente-vinculo mapeado</small></p>
+                        <p><strong style="color: var(--bmg-gold);">Schemas:</strong> 3 arquivos JSON<br/><small style="color: var(--muted);">Status 200, 400, 422 validados</small></p>
+                        <p><strong style="color: var(--bmg-gold);">Data:</strong> consultarVinculo.data.js<br/><small style="color: var(--muted);">Massas de teste por cenário</small></p>
+                        <p><strong style="color: var(--bmg-gold);">Metadata:</strong> SOCT-1234 linkado<br/><small style="color: var(--muted);">Rastreabilidade Jira automática</small></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 9: O QUE MUDA PARA QA -->
+        <section class="slide" id="s8">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">Impacto</div>
+            </div>
+            <div class="body">
+                <h2>O que muda para o <em>QA Engineer</em></h2>
+                <p>3 dimensões de impacto prático no dia a dia</p>
+                <div class="g3">
+                    <div class="card" style="position: relative; border-left: 4px solid var(--green);">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                            <div style="font-size: 32px;">⏱️</div>
+                            <h3 style="margin: 0; color: var(--green); font-size: 18px;">TEMPO</h3>
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <h4 style="margin: 0 0 4px; font-size: 14px; color: var(--text);">⚡ Velocidade</h4>
+                            <p style="margin: 0; font-size: 13px; color: var(--muted);">Menos tempo de requisito para teste executável.</p>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0 0 4px; font-size: 14px; color: var(--text);">🎯 Foco</h4>
+                            <p style="margin: 0; font-size: 13px; color: var(--muted);">QA em estratégia e riscos reais.</p>
+                        </div>
+                    </div>
+
+                    <div class="card" style="position: relative; border-left: 4px solid var(--bmg-gold);">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                            <div style="font-size: 32px;">✓</div>
+                            <h3 style="margin: 0; color: var(--bmg-gold); font-size: 18px;">QUALIDADE</h3>
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <h4 style="margin: 0 0 4px; font-size: 14px; color: var(--text);">📋 Padrão</h4>
+                            <p style="margin: 0; font-size: 13px; color: var(--muted);">Mesmo formato independente de quem executa.</p>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0 0 4px; font-size: 14px; color: var(--text);">📊 Cobertura</h4>
+                            <p style="margin: 0; font-size: 13px; color: var(--muted);">Gates aumentam consistência dos cenários.</p>
+                        </div>
+                    </div>
+
+                    <div class="card" style="position: relative; border-left: 4px solid var(--purple);">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                            <div style="font-size: 32px;">⚙️</div>
+                            <h3 style="margin: 0; color: var(--purple); font-size: 18px;">PROCESSO</h3>
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <h4 style="margin: 0 0 4px; font-size: 14px; color: var(--text);">🔗 Rastreio</h4>
+                            <p style="margin: 0; font-size: 13px; color: var(--muted);">Ligação direta entre entrada, artefato e Jira.</p>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0 0 4px; font-size: 14px; color: var(--text);">🧠 Conhecimento</h4>
+                            <p style="margin: 0; font-size: 13px; color: var(--muted);">Regras no workflow, não em pessoas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 10: DIVISÃO DE RESPONSABILIDADES -->
+        <section class="slide" id="s9">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">Responsabilidades</div>
+            </div>
+            <div class="body">
+                <h2>Divisão clara de <em>responsabilidades</em></h2>
+                <p>Cada parte do pipeline tem função específica e validações</p>
+                <div class="g2">
+                    <div class="card">
+                        <h4>🤖 Visão 360 IA</h4>
+                        <p>✓ Gera spec, routes, schemas, data<br/>✓ Valida cada etapa<br/>✓ Cumpre regras do prompt<br/>✓ Liga ao Jira automaticamente</p>
+                    </div>
+                    <div class="card">
+                        <h4>🧪 QA Engineer</h4>
+                        <p>✓ Preenche o JSON<br/>✓ Revisa os artefatos<br/>✓ Ajusta dados de HML<br/>✓ Confirma mensagens de erro</p>
+                    </div>
+                    <div class="card">
+                        <h4>🚀 Cypress</h4>
+                        <p>✓ Roda as specs<br/>✓ Valida contra schemas<br/>✓ Reporta resultados<br/>✓ Falhas retornam ao fluxo</p>
+                    </div>
+                    <div class="card">
+                        <h4>📈 Resultado</h4>
+                        <p>✓ Testes confiáveis<br/>✓ Cobertura consistente<br/>✓ Manutenção facilitada<br/>✓ Rastreabilidade total</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 11: RESULTADOS -->
+        <section class="slide" id="s10">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">Impacto</div>
+            </div>
+            <div class="body">
+                <h2>O que o Visão 360 IA <em>entrega</em></h2>
+                <p>Métricas e ganhos mensuráveis</p>
+                <div class="g3">
+                    <div class="card">
+                        <h4>⏱️ Tempo</h4>
+                        <p><strong style="color: var(--bmg-gold); font-size: 20px;">80%</strong> mais rápido<br/><small style="color: var(--muted);">De requisito a teste executável</small></p>
+                    </div>
+                    <div class="card">
+                        <h4>📋 Padronização</h4>
+                        <p><strong style="color: var(--bmg-gold); font-size: 20px;">100%</strong> consistente<br/><small style="color: var(--muted);">Mesmo formato entre squads</small></p>
+                    </div>
+                    <div class="card">
+                        <h4>🎯 Cobertura</h4>
+                        <p><strong style="color: var(--bmg-gold); font-size: 20px;">+70%</strong> cenários<br/><small style="color: var(--muted);">Gates automáticos não deixam passar</small></p>
+                    </div>
+                </div>
+                <div class="info-box" style="margin-top: 32px;">
+                    <strong style="color: var(--bmg-gold);">Sistema pronto para uso agora.</strong> Configure no seu workspace e comece com o Visão 360 IA.
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 12: ARTEFATOS GERADOS -->
+        <section class="slide" id="s11">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">Saída</div>
+            </div>
+            <div class="body">
+                <h2>Arquivos gerados após o <em>prompt executado</em></h2>
+                <p>Estrutura completa pronta para rodar</p>
+                <div class="g2">
+                    <div class="card">
+                        <h4>📂 Estrutura Criada</h4>
+                        <pre style="font-size: 11px; margin: 0;">cypress/
+├── e2e/api/
 │   └── projetoContaCorrente360/
-│       └── contaCorrenteVinculo/
-│           └── <span style="color:#F5C518">consultarVinculo.cy.js</span>
-│
-├── <span style="color:var(--cyan)">routes/</span>
+│       └── conta-corrente-vinculo/
+│           └── consultarVinculo.cy.js
+├── routes/
+│   └── conta-corrente-vinculo.routes.js
+├── schemas/
 │   └── projetoContaCorrente360/
-│       └── <span style="color:#F5C518">contaCorrenteVinculo.routes.js</span>
-│
-├── <span style="color:var(--cyan)">schemas/</span>
-│   └── projetoContaCorrente360/contaCorrenteVinculo/
-│       ├── <span style="color:#F5C518">getVinculo200.json</span>
-│       ├── <span style="color:#F5C518">getVinculo400.json</span>
-│       └── <span style="color:#F5C518">getVinculo422.json</span>
-│
-└── <span style="color:var(--cyan)">support/data/</span>
-    └── projetoContaCorrente360/contaCorrenteVinculo/
-        └── <span style="color:#F5C518">consultarVinculo.data.js</span></pre>
-      </div>
-      <div>
-        <div class="topbar-tag" style="display:inline-block;margin-bottom:14px">Separação de responsabilidades</div>
-        <table class="btable" style="margin-bottom:16px">
-          <thead>
-            <tr>
-              <th>Camada</th>
-              <th>Arquivo</th>
-              <th>Responsabilidade</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>e2e/api/</code></td>
-              <td><code>*.cy.js</code></td>
-              <td>Execução dos cenários, asserções e orquestração</td>
-            </tr>
-            <tr>
-              <td><code>routes/</code></td>
-              <td><code>*.routes.js</code></td>
-              <td>Mapeamento de endpoints — centralizado e reutilizável</td>
-            </tr>
-            <tr>
-              <td><code>support/data/</code></td>
-              <td><code>*.data.js</code></td>
-              <td>Massas de teste organizadas por cenário (CT01, CT02…)</td>
-            </tr>
-            <tr>
-              <td><code>schemas/</code></td>
-              <td><code>*.json</code></td>
-              <td>Validação de contrato via JSON Schema por status code</td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="info-box info-blue">
-          <strong>Por que separar?</strong> Mudança de endpoint afeta só <code>routes/</code>. Nova massa de teste afeta só <code>data/</code>. A spec não muda quando a infra muda — cada arquivo tem uma responsabilidade única.
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+│       └── conta-corrente-vinculo/
+│           ├── getVinculo200.json
+│           ├── getVinculo400.json
+│           └── getVinculo422.json
+├── support/
+│   ├── data/
+│   │   └── projetoContaCorrente360/
+│   │       └── consultarVinculo.data.js
+│   └── validators/
+│       └── projetoContaCorrente360/
+│           └── vinculo.js
+└── config/
+    └── hml.json</pre>
+                    </div>
+                    <div class="card">
+                        <h4>📋 Arquivos Gerados</h4>
+                        <p><strong style="color: var(--green);">✓ Spec:</strong> consultarVinculo.cy.js<br/><small style="color: var(--muted);">Cenários (sucesso, erro 400, erro 422)</small></p>
+                        <p><strong style="color: var(--green);">✓ Routes:</strong> conta-corrente-vinculo.routes.js<br/><small style="color: var(--muted);">Mapeamento dos endpoints</small></p>
+                        <p><strong style="color: var(--green);">✓ Schemas:</strong> 3 arquivos JSON<br/><small style="color: var(--muted);">Validação por status (200, 400, 422)</small></p>
+                        <p><strong style="color: var(--green);">✓ Data:</strong> consultarVinculo.data.js<br/><small style="color: var(--muted);">Massas de teste comentadas</small></p>
+                        <p><strong style="color: var(--green);">✓ Validators:</strong> vinculo.js<br/><small style="color: var(--muted);">Comandos customizados reutilizáveis</small></p>
+                        <p><strong style="color: var(--green);">✓ Config:</strong> hml.json atualizado<br/><small style="color: var(--muted);">URLs e ambientes do projeto</small></p>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <strong style="color: var(--green);">✓ Tudo pronto.</strong> Execute <code>cypress run</code> e veja os testes passando.
+                </div>
+            </div>
+        </section>
 
-<!-- ══════════════════════════════════════
-     SLIDE 5 — O QUE É
-═══════════════════════════════════════ -->
-<div class="slide" id="s4">
-  <div class="topbar">
-    <div class="topbar-brand">Visão 360 IA</div>
-    <div class="topbar-tag">O que é</div>
-  </div>
-  <div class="body">
-    <div class="stitle">
-      <div class="eye">Definição</div>
-      <h2>O que é o <em>Visão 360 IA</em></h2>
-      <p>Um sistema de prompts estruturados para o GitHub Copilot que orquestra agentes especializados para gerar artefatos de automação com rigor e rastreabilidade.</p>
-    </div>
-    <div class="g3">
-      <div class="card card-al">
-        <h3>Sistema de Prompts</h3>
-        <p>Arquivos de instrução que ensinam o Copilot a seguir um processo rigoroso de geração — com regras, convenções e guardrails definidos pelo time.</p>
-      </div>
-      <div class="card card-al">
-        <h3>Pipeline de 7 Agentes</h3>
-        <p>Orchestrator → Planner → Spec → Implementer → Validator → Tester → Reviewer. Cada etapa tem responsabilidade única e não pode ser pulada.</p>
-      </div>
-      <div class="card card-al">
-        <h3>Controle Anti-Alucinação</h3>
-        <p>Guardrails impedem que a IA invente endpoints, mensagens ou estruturas que não existem. O que não está confirmado vira placeholder para revisão humana.</p>
-      </div>
-      <div class="card">
-        <h3>Leitura Direta do Swagger</h3>
-        <p>Consome o <code>swagger.json</code> do ambiente de HML para extrair os schemas reais de response — sem transcrição manual.</p>
-      </div>
-      <div class="card">
-        <h3>Convenções do Projeto</h3>
-        <p>Conhece a estrutura do <code>ceat-automacao-qa</code>: pastas, nomenclatura, comandos customizados e o envelope-padrão de erros.</p>
-      </div>
-      <div class="card">
-        <h3>Artefatos Completos</h3>
-        <p>Spec E2E, routes, schemas 200/400/422, massas de teste e metadados Jira — tudo no padrão do projeto, pronto para execução.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════
-     SLIDE 6 — PIPELINE
-═══════════════════════════════════════ -->
-<div class="slide" id="s5">
-  <div class="topbar">
-    <div class="topbar-brand">Visão 360 IA</div>
-    <div class="topbar-tag">Arquitetura do Pipeline</div>
-  </div>
-  <div class="body">
-    <div class="stitle">
-      <div class="eye">Como funciona internamente</div>
-      <h2>Pipeline de <em>7 Agentes</em> Sequenciais</h2>
-      <p>Cada agente entrega para o próximo. Nenhum passo é pulado ou executado fora de ordem.</p>
-    </div>
-    <div class="pipe-row">
-      <div class="pn">
-        <div class="pn-num">01</div>
-        <div class="pn-name">Orchestrator</div>
-        <div class="pn-desc">Valida o input, classifica a ação e inicializa o contexto</div>
-      </div>
-      <div class="pn">
-        <div class="pn-num">02</div>
-        <div class="pn-name">Planner</div>
-        <div class="pn-desc">Gera o plano de execução com tarefas atômicas</div>
-      </div>
-      <div class="pn">
-        <div class="pn-num">03</div>
-        <div class="pn-name">Spec</div>
-        <div class="pn-desc">Define contratos e cenários de teste</div>
-      </div>
-      <div class="pn">
-        <div class="pn-num">04</div>
-        <div class="pn-name">Implementer</div>
-        <div class="pn-desc">Gera os artefatos físicos no projeto</div>
-      </div>
-      <div class="pn">
-        <div class="pn-num">05</div>
-        <div class="pn-name">Validator</div>
-        <div class="pn-desc">Valida estrutura e conformidade</div>
-      </div>
-      <div class="pn">
-        <div class="pn-num">06</div>
-        <div class="pn-name">Tester</div>
-        <div class="pn-desc">Verifica cenários e asserções</div>
-      </div>
-      <div class="pn">
-        <div class="pn-num">07</div>
-        <div class="pn-name">Reviewer</div>
-        <div class="pn-desc">Code review final e aprovação</div>
-      </div>
-    </div>
-    <div class="g2" style="margin-top:22px">
-      <div class="card" style="border-color:rgba(0,80,200,.25)">
-        <h3>Ponto de entrada</h3>
-        <p>Um JSON com os parâmetros da tarefa — projeto, controller, URL do Swagger, endpoint e Jira Key. O Orchestrator valida e distribui para o pipeline. Se faltar algum campo obrigatório, ele solicita antes de continuar.</p>
-      </div>
-      <div class="card" style="border-color:rgba(232,180,0,.2)">
-        <h3>Guardrails — Regras que não podem ser quebradas</h3>
-        <p>
-          Não inventar endpoints sem confirmação do Swagger<br/>
-          Não gerar schema de request — apenas response<br/>
-          Não sobrescrever arquivos existentes sem confirmação<br/>
-          Cenários 400/422 sempre com comandos customizados do projeto<br/>
-          Mensagens não confirmadas viram placeholder para revisão
-        </p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════
-     SLIDE 7 — COMO USAR
-═══════════════════════════════════════ -->
-<div class="slide" id="s6">
-  <div class="topbar">
-    <div class="topbar-brand">Visão 360 IA</div>
-    <div class="topbar-tag">Como Usar</div>
-  </div>
-  <div class="body">
-    <div class="stitle">
-      <div class="eye">Guia Prático</div>
-      <h2>Como o QA <em>usa</em> no dia a dia</h2>
-      <p>Três etapas. O restante é executado pelo sistema.</p>
-    </div>
-    <div class="steps">
-      <div class="step">
-        <div class="snum">1</div>
-        <div class="scontent">
-          <h4>Abra o GitHub Copilot no VS Code e referencie o prompt</h4>
-          <p>No chat do Copilot, referencie o arquivo <code>#file:visao360-automation.prompt.md</code>. Você precisa ter em mãos apenas três informações: qual controller, qual endpoint e a URL do Swagger de HML.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="snum">2</div>
-        <div class="scontent">
-          <h4>Forneça o JSON de entrada</h4>
-          <p>Preencha os campos <code>project</code>, <code>controller</code>, <code>swaggerUrl</code>, <code>endpoints</code> e <code>jiraKey</code>. O sistema valida o que foi fornecido e solicita o que estiver faltando antes de iniciar.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="snum">3</div>
-        <div class="scontent">
-          <h4>Revise os placeholders e ajuste as massas de teste</h4>
-          <p>A IA sinaliza o que precisa de validação humana: identificadores reais de HML e mensagens de erro exatas. O QA revisa apenas o que exige conhecimento de negócio — o restante já está correto.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="snum">4</div>
-        <div class="scontent">
-          <h4>Spec pronta para execução no Cypress</h4>
-          <p>Routes, schemas, massas de dados e spec gerados seguindo as convenções do projeto, com cenários positivos e negativos, metadados Jira e comandos de validação — prontos para rodar.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════
-     SLIDE 8 — DEMO REAL
-═══════════════════════════════════════ -->
-<div class="slide" id="s7">
-  <div class="topbar">
-    <div class="topbar-brand">Visão 360 IA</div>
-    <div class="topbar-tag">Exemplo Real — GET /v1/conta-corrente-vinculo · CEAT Conta Corrente 360</div>
-  </div>
-  <div class="scroll-body">
-    <div class="stitle">
-      <div class="eye">Execução ao Vivo</div>
-      <h2>De um <em>JSON de entrada</em> para artefatos prontos</h2>
-      <p>Endpoint real do CEAT — Conta Corrente 360 BFF, ambiente de HML. A quantidade e estrutura dos arquivos variam por controller e número de endpoints cobertos.</p>
+        <!-- SLIDE 13: OBRIGADO -->
+        <section class="slide" id="s12">
+            <div class="topbar">
+                <div class="topbar-brand">Visão 360 IA</div>
+                <div class="topbar-tag">Encerramento</div>
+            </div>
+            <div class="body" style="display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 40px;">
+                <h1 style="text-align: center; font-size: 72px; margin: 0; color: var(--text);">Obrigado</h1>
+                <div style="text-align: center; font-size: 18px; color: var(--muted);">
+                    Elaborado por <strong style="color: var(--bmg-gold);">Fernando Alfonso</strong>
+                </div>
+                <div style="text-align: center; font-size: 14px; color: var(--muted); max-width: 600px; line-height: 1.8;">
+                    <p style="margin: 0;">Visão 360 IA — Automação Inteligente de Testes de Backend com Cypress</p>
+                    <p style="margin: 8px 0 0; font-size: 12px;">CEAT | Banco BMG | Junho 2026</p>
+                </div>
+            </div>
+        </section>
     </div>
 
-    <!-- Row 1: input + output list -->
-    <div class="demo-grid" style="margin-bottom:20px">
-      <div>
-        <div class="topbar-tag" style="display:inline-block;margin-bottom:12px">Entrada — WorkflowContract</div>
-<pre class="demo-json">{
-  <span class="jk">"project"</span>:    <span class="js">"projetoContaCorrente360"</span>,
-  <span class="jk">"controller"</span>: <span class="js">"conta-corrente-vinculo"</span>,
-  <span class="jk">"resource"</span>:   <span class="js">"vinculo"</span>,
-  <span class="jk">"swaggerUrl"</span>: <span class="js">"https://ceat-conta-corrente-360-bff-hml
-               .cloudbmg.app.br/swagger/v1/swagger.json"</span>,
-  <span class="jk">"endpoints"</span>: [
-    <span class="js">"GET /v1/conta-corrente-vinculo"</span>
-  ],
-  <span class="jk">"jiraKey"</span>:    <span class="js">"SOCT-XXXX"</span>,
-  <span class="jk">"tags"</span>:       [<span class="js">"smoke"</span>, <span class="js">"e2e"</span>]
-}</pre>
-        <div class="info-box info-blue">
-          <strong>A IA leu o Swagger</strong> e extraiu automaticamente: query params <code>identificador</code>, <code>agencia-origem</code>, <code>conta-origem</code> e o schema completo de response <code>ConsultaVinculoResponseDto</code>.
-        </div>
-      </div>
-      <div>
-        <div class="topbar-tag" style="display:inline-block;margin-bottom:12px">Artefatos gerados nesta execução</div>
-        <div class="out-list">
-          <div class="out-row">
-            <div class="out-mark"></div>
-            <div class="out-path">e2e/api/projetoContaCorrente360/contaCorrenteVinculo/<strong>consultarVinculo.cy.js</strong></div>
-            <div class="out-tag">Spec</div>
-          </div>
-          <div class="out-row">
-            <div class="out-mark"></div>
-            <div class="out-path">routes/projetoContaCorrente360/<strong>contaCorrenteVinculo.routes.js</strong></div>
-            <div class="out-tag">Routes</div>
-          </div>
-          <div class="out-row">
-            <div class="out-mark"></div>
-            <div class="out-path">schemas/projetoContaCorrente360/contaCorrenteVinculo/<strong>getVinculo200.json</strong></div>
-            <div class="out-tag">Schema</div>
-          </div>
-          <div class="out-row">
-            <div class="out-mark"></div>
-            <div class="out-path">schemas/projetoContaCorrente360/contaCorrenteVinculo/<strong>getVinculo400.json</strong></div>
-            <div class="out-tag">Schema</div>
-          </div>
-          <div class="out-row">
-            <div class="out-mark"></div>
-            <div class="out-path">schemas/projetoContaCorrente360/contaCorrenteVinculo/<strong>getVinculo422.json</strong></div>
-            <div class="out-tag">Schema</div>
-          </div>
-          <div class="out-row">
-            <div class="out-mark"></div>
-            <div class="out-path">support/data/projetoContaCorrente360/contaCorrenteVinculo/<strong>consultarVinculo.data.js</strong></div>
-            <div class="out-tag">Data</div>
-          </div>
-        </div>
-        <div class="info-box info-green">
-          <strong>Nota:</strong> mais endpoints na mesma controller = mais cenários no <code>.cy.js</code> e mais schemas por status code. Um único <code>routes.js</code> e um único <code>data.js</code> por controller.
-        </div>
-      </div>
+    <!-- Navigation -->
+    <div class="nav">
+        <button id="prev">← Anterior</button>
+        <div class="dots" id="dots"></div>
+        <div class="counter" id="counter">1 / 13</div>
+        <button id="next">Próximo →</button>
     </div>
 
-    <!-- Row 2: file content preview -->
-    <div style="margin-bottom:10px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted)">Conteúdo dos artefatos gerados</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+    <script>
+        // Explicações dos campos JSON
+        const fieldExplanations = {
+            workflowId: {
+                title: "workflowId",
+                desc: "ID único da execução do workflow. Gerado automaticamente com timestamp."
+            },
+            action: {
+                title: "action",
+                desc: "Tipo de ação: 'feature', 'fix', 'refactor' ou 'automation'. Define qual agente será acionado."
+            },
+            stack: {
+                title: "stack",
+                desc: "Stack tecnológico: 'automation' para Cypress, 'backend' para Node.js, 'frontend' para React/Angular."
+            },
+            outputPath: {
+                title: "outputPath",
+                desc: "Caminho absoluto onde os artefatos serão gerados. Ex: C:\\cypress ou /home/user/cypress"
+            },
+            project: {
+                title: "project",
+                desc: "Nome do projeto ou suíte. Ex: 'projetoContaCorrente360'. Usado para organizar arquivos."
+            },
+            group: {
+                title: "group",
+                desc: "Grupo ou contexto de testes. Ex: 'smoke', 'regression', 'sanity'. Define categorização."
+            },
+            controller: {
+                title: "controller",
+                desc: "Nome da controller ou recurso no Swagger. Ex: 'conta-corrente-vinculo'. Será localizado no swagger.json"
+            },
+            resource: {
+                title: "resource",
+                desc: "Recurso/entidade alvo. Ex: 'vinculo', 'orders', 'users'. Usado na nomenclatura dos arquivos."
+            },
+            swaggerUrl: {
+                title: "swaggerUrl",
+                desc: "URL absoluta do swagger.json de HML. Ex: https://ceat-conta-corrente-360-bff-hml.cloudbmg.app.br/swagger/v1/swagger.json"
+            },
+            endpoints: {
+                title: "endpoints",
+                desc: "Array com endpoints a testar. Ex: ['GET /v1/conta-corrente-vinculo', 'POST /v1/conta-corrente-vinculo']"
+            },
+            jiraKey: {
+                title: "jiraKey",
+                desc: "Chave da tarefa JIRA (opcional). Ex: 'SOCT-1234'. Será linkada nos artefatos gerados."
+            },
+            tags: {
+                title: "tags",
+                desc: "Tags de execução (opcional). Ex: ['smoke', 'e2e']. Permite rodar subsets dos testes."
+            }
+        };
 
-      <!-- routes.js -->
-      <div class="file-snippet">
-        <div class="file-header">
-          <span class="file-name">contaCorrenteVinculo.routes.js</span>
-          <span class="out-tag" style="font-size:9px">routes</span>
-        </div>
-<pre class="file-code"><span class="jkw">export const</span> contaCorrenteVinculoRoutes = {
-  consultar: <span class="js">'/v1/conta-corrente-vinculo'</span>
-}</pre>
-      </div>
+        // Adiciona listeners às pílulas quando o slide 7 (s6) fica ativo
+        function setupFieldPills() {
+            const pills = document.querySelectorAll('.field-pill');
+            const explanation = document.getElementById('fieldExplanation');
+            
+            if (!explanation) return; // Slide 7 não está visível
+            
+            pills.forEach(pill => {
+                pill.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const field = this.dataset.field;
+                    const info = fieldExplanations[field];
+                    
+                    // Remove active de todas as pílulas
+                    pills.forEach(p => {
+                        p.style.background = 'rgba(232,180,0,0.2)';
+                        p.style.color = 'var(--text)';
+                        p.style.border = '1px solid var(--bmg-gold)';
+                    });
+                    
+                    // Ativa a pílula clicada
+                    this.style.background = 'var(--bmg-gold)';
+                    this.style.color = '#000';
+                    this.style.border = 'none';
+                    
+                    // Atualiza a explicação
+                    explanation.innerHTML = `
+                        <h4 style="color: var(--bmg-gold); margin: 0 0 8px;">${info.title}</h4>
+                        <p style="margin: 0; font-size: 13px;">${info.desc}</p>
+                    `;
+                });
+            });
+        }
 
-      <!-- data.js -->
-      <div class="file-snippet">
-        <div class="file-header">
-          <span class="file-name">consultarVinculo.data.js</span>
-          <span class="out-tag" style="font-size:9px">data</span>
-        </div>
-<pre class="file-code"><span class="jkw">export const</span> consultarVinculoData = {
-  porIdentificador:  { identificador: 0 },   <span class="jc">// CT01</span>
-  porAgenciaEConta:  {
-    <span class="js">'agencia-origem'</span>: 0,
-    <span class="js">'conta-origem'</span>:   0                   <span class="jc">// CT02</span>
-  },
-  identificadorInex: { identificador: 99999 },<span class="jc">// CT03</span>
-  agenciaContaInex:  {
-    <span class="js">'agencia-origem'</span>: 99999,
-    <span class="js">'conta-origem'</span>:   99999              <span class="jc">// CT04/05</span>
-  }
-}</pre>
-      </div>
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const total = slides.length;
+        let current = 0;
 
-      <!-- schema 200 -->
-      <div class="file-snippet">
-        <div class="file-header">
-          <span class="file-name">getVinculo200.json</span>
-          <span class="out-tag" style="font-size:9px">schema · extraído do Swagger</span>
-        </div>
-<pre class="file-code">{
-  <span class="jk">"type"</span>: <span class="js">"object"</span>,
-  <span class="jk">"properties"</span>: {
-    <span class="jk">"data"</span>: {
-      <span class="jk">"properties"</span>: {
-        <span class="jk">"id"</span>:            { <span class="jk">"type"</span>: <span class="js">"integer"</span> },
-        <span class="jk">"bancoDestino"</span>:  { <span class="jk">"type"</span>: [<span class="js">"string"</span>,<span class="js">"null"</span>] },
-        <span class="jk">"agenciaOrigem"</span>: { <span class="jk">"type"</span>: <span class="js">"integer"</span> },
-        <span class="jk">"contaOrigem"</span>:   { <span class="jk">"type"</span>: <span class="js">"integer"</span> },
-        <span class="jk">"dataInclusao"</span>:  { <span class="jk">"type"</span>: <span class="js">"string"</span>,
-                             <span class="jk">"format"</span>: <span class="js">"date-time"</span> }
-      },
-      <span class="jk">"required"</span>: [<span class="js">"id"</span>,<span class="js">"agenciaOrigem"</span>,<span class="js">"dataInclusao"</span>]
-    }
-  }
-}</pre>
-      </div>
+        const dotsContainer = document.getElementById('dots');
+        const prevBtn = document.getElementById('prev');
+        const nextBtn = document.getElementById('next');
+        const counter = document.getElementById('counter');
 
-      <!-- cy.js - full width -->
-      <div class="file-snippet" style="grid-column:1/-1">
-        <div class="file-header">
-          <span class="file-name">consultarVinculo.cy.js</span>
-          <span class="out-tag" style="font-size:9px">spec · 5 cenários (CT01–CT05)</span>
-        </div>
-<pre class="file-code" style="max-height:380px"><span class="jc">// @testExecutionKey=SOCT-XXXX</span>
-<span class="jkw">import</span> { contaCorrenteVinculoRoutes } <span class="jkw">from</span> <span class="js">'../../../routes/projetoContaCorrente360/contaCorrenteVinculo.routes'</span>
-<span class="jkw">import</span> { consultarVinculoData <span class="jkw">as</span> data } <span class="jkw">from</span> <span class="js">'../../../../support/data/projetoContaCorrente360/contaCorrenteVinculo/consultarVinculo.data'</span>
-<span class="jkw">import</span> schema200 <span class="jkw">from</span> <span class="js">'../../../../schemas/projetoContaCorrente360/contaCorrenteVinculo/getVinculo200.json'</span>
-<span class="jkw">import</span> schema400 <span class="jkw">from</span> <span class="js">'../../../../schemas/projetoContaCorrente360/contaCorrenteVinculo/getVinculo400.json'</span>
-<span class="jkw">import</span> schema422 <span class="jkw">from</span> <span class="js">'../../../../schemas/projetoContaCorrente360/contaCorrenteVinculo/getVinculo422.json'</span>
+        slides.forEach((_, i) => {
+            const dot = document.createElement('button');
+            dot.className = 'dot' + (i === 0 ? ' active' : '');
+            dot.addEventListener('click', () => goToSlide(i));
+            dotsContainer.appendChild(dot);
+        });
 
-describe(<span class="js">'GET /v1/conta-corrente-vinculo'</span>, { tags: [<span class="js">'@smoke'</span>, <span class="js">'@e2e'</span>] }, () => {
-  before(() => cy.gerarTokenCeat())
+        function updateUI() {
+            slides.forEach((s, i) => s.classList.toggle('active', i === current));
+            dotsContainer.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+            counter.textContent = (current + 1) + ' / ' + total;
+            prevBtn.disabled = current === 0;
+            nextBtn.disabled = current === total - 1;
+            
+            // Setup pílulas se estiver no slide 7 (s6)
+            if (current === 6) {
+                setTimeout(setupFieldPills, 100);
+            }
+        }
 
-  beforeEach(() => {
-    Cypress.env(<span class="js">'tipoTeste'</span>, <span class="js">'API'</span>)
-    Cypress.env(<span class="js">'apiProjeto'</span>, <span class="js">'projetoContaCorrente360'</span>)
-    Cypress.env(<span class="js">'apiGrupo'</span>, <span class="js">'conta-corrente-vinculo'</span>)
-  })
+        function goToSlide(index) {
+            if (index >= 0 && index < total && index !== current) {
+                current = index;
+                updateUI();
+            }
+        }
 
-  it(<span class="js">'CT01 - Consultar vínculo por identificador — 200'</span>, () => {
-    cy.requestGlobal(<span class="js">'GET'</span>, Cypress.env(<span class="js">'url'</span>).ceat.projetoContaCorrente360,
-      contaCorrenteVinculoRoutes.consultar, { qs: data.porIdentificador })
-      .then(({ status, body }) => {
-        cy.validarStatusCode(status, 200)
-        cy.validarSchemaResposta(body, schema200)
-        expect(body.data).to.have.property(<span class="js">'agenciaOrigem'</span>)
-        expect(body.data).to.have.property(<span class="js">'contaOrigem'</span>)
-      })
-  })
+        prevBtn.addEventListener('click', () => goToSlide(current - 1));
+        nextBtn.addEventListener('click', () => goToSlide(current + 1));
 
-  it(<span class="js">'CT02 - Consultar vínculo por agência e conta — 200'</span>, () => {
-    cy.requestGlobal(<span class="js">'GET'</span>, Cypress.env(<span class="js">'url'</span>).ceat.projetoContaCorrente360,
-      contaCorrenteVinculoRoutes.consultar, { qs: data.porAgenciaEConta })
-      .then(({ status, body }) => {
-        cy.validarStatusCode(status, 200)
-        cy.validarSchemaResposta(body, schema200)
-        expect(body.data).to.have.property(<span class="js">'agenciaOrigem'</span>)
-      })
-  })
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') goToSlide(current - 1);
+            if (e.key === 'ArrowRight') goToSlide(current + 1);
+        });
 
-  it(<span class="js">'CT03 - Identificador inexistente — 204'</span>, () => {
-    cy.requestGlobal(<span class="js">'GET'</span>, Cypress.env(<span class="js">'url'</span>).ceat.projetoContaCorrente360,
-      contaCorrenteVinculoRoutes.consultar,
-      { qs: data.identificadorInex, failOnStatusCode: <span class="jkw">false</span> })
-      .then(({ status }) => {
-        cy.validarStatusCode(status, 204)
-      })
-  })
-
-  it(<span class="js">'CT04 - Sem parâmetros obrigatórios — 400'</span>, () => {
-    cy.requestGlobal(<span class="js">'GET'</span>, Cypress.env(<span class="js">'url'</span>).ceat.projetoContaCorrente360,
-      contaCorrenteVinculoRoutes.consultar, { failOnStatusCode: <span class="jkw">false</span> })
-      .then(({ status, body }) => {
-        cy.validarStatusCode(status, 400)
-        cy.validarSchemaResposta(body, schema400)
-        cy.validarErro400Padrao(body, <span class="js">'(alterar mensagem aqui)'</span>) <span class="jc">// confirmar mensagem real</span>
-      })
-  })
-
-  it(<span class="js">'CT05 - Regra de negócio não atendida — 422'</span>, () => {
-    cy.requestGlobal(<span class="js">'GET'</span>, Cypress.env(<span class="js">'url'</span>).ceat.projetoContaCorrente360,
-      contaCorrenteVinculoRoutes.consultar,
-      { qs: data.agenciaContaInex, failOnStatusCode: <span class="jkw">false</span> })
-      .then(({ status, body }) => {
-        cy.validarStatusCode(status, 422)
-        cy.validarSchemaResposta(body, schema422)
-        cy.validarErro422Padrao(body, <span class="js">'(alterar mensagem aqui)'</span>) <span class="jc">// confirmar mensagem real</span>
-      })
-  })
-})</pre>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════
-     SLIDE 9 — BENEFÍCIOS
-═══════════════════════════════════════ -->
-<div class="slide" id="s8">
-  <div class="topbar">
-    <div class="topbar-brand">Visão 360 IA</div>
-    <div class="topbar-tag">Benefícios para o QA</div>
-  </div>
-  <div class="scroll-body">
-    <div class="stitle">
-      <div class="eye">Impacto no Dia a Dia</div>
-      <h2>O que muda para o <em>QA Engineer</em></h2>
-    </div>
-    <table class="btable">
-      <thead>
-        <tr>
-          <th>Benefício</th>
-          <th>Como funciona</th>
-          <th>Impacto direto</th>
-          <th>Categoria</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Velocidade</strong></td>
-          <td>Boilerplate gerado automaticamente. De 1–3 horas por endpoint para menos de 5 minutos.</td>
-          <td>Cobertura muito maior na mesma sprint</td>
-          <td><span class="btag btag-t">TEMPO</span></td>
-        </tr>
-        <tr>
-          <td><strong>Padronização</strong></td>
-          <td>Todos os artefatos seguem as mesmas convenções do projeto, independente de quem executou.</td>
-          <td>Consistência entre toda a equipe, sempre</td>
-          <td><span class="btag btag-q">QUALIDADE</span></td>
-        </tr>
-        <tr>
-          <td><strong>Cobertura completa</strong></td>
-          <td>Cenários propostos além do Swagger: payload vazio, campos inválidos, regras de negócio.</td>
-          <td>Menos brechas chegando a produção</td>
-          <td><span class="btag btag-q">QUALIDADE</span></td>
-        </tr>
-        <tr>
-          <td><strong>Foco em negócio</strong></td>
-          <td>O QA deixa de gastar atenção com estrutura de arquivos e foca no que realmente importa.</td>
-          <td>Maior valor entregue por sprint</td>
-          <td><span class="btag btag-t">TEMPO</span></td>
-        </tr>
-        <tr>
-          <td><strong>Rastreabilidade Jira</strong></td>
-          <td>Cada spec sai com <code>jiraKey</code>, <code>tags</code> e <code>@testExecutionKey</code> já preenchidos.</td>
-          <td>Relatórios automáticos sem esforço adicional</td>
-          <td><span class="btag btag-p">PROCESSO</span></td>
-        </tr>
-        <tr>
-          <td><strong>Conhecimento encapsulado</strong></td>
-          <td>As convenções do projeto estão no prompt — não apenas na cabeça de quem está há mais tempo no time.</td>
-          <td>Onboarding mais rápido, menor risco de rotatividade</td>
-          <td><span class="btag btag-p">PROCESSO</span></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════
-     SLIDE 10 — DIVISÃO DE RESPONSABILIDADES
-═══════════════════════════════════════ -->
-<div class="slide" id="s9">
-  <div class="topbar">
-    <div class="topbar-brand">Visão 360 IA</div>
-    <div class="topbar-tag">Divisão de Responsabilidades</div>
-  </div>
-  <div class="body">
-    <div class="stitle">
-      <div class="eye">O que a IA faz · O que o QA faz</div>
-      <h2>Divisão clara de <em>responsabilidades</em></h2>
-      <p>A IA elimina o trabalho repetitivo. O QA aplica o julgamento que só ele tem.</p>
-    </div>
-    <div class="split-cards">
-      <div class="split-card split-ia">
-        <h3>O que é gerado automaticamente</h3>
-        <p class="sub">Tudo isso sai do pipeline sem intervenção manual</p>
-        <ul class="split-list">
-          <li><div class="lm"></div>Spec E2E com metadados Jira integrados</li>
-          <li><div class="lm"></div>Routes mapping da controller</li>
-          <li><div class="lm"></div>Schemas de validação de response: 200, 400 e 422</li>
-          <li><div class="lm"></div>Massas de teste comentadas por cenário (CT01, CT02…)</li>
-          <li><div class="lm"></div>Validações estruturadas com os comandos customizados do projeto</li>
-        </ul>
-      </div>
-      <div class="split-card split-qa">
-        <h3>O que fica para o QA</h3>
-        <p class="sub">Apenas o que exige conhecimento de negócio</p>
-        <ul class="split-list">
-          <li><div class="lm"></div>Substituir o Jira Key pelo número real da tarefa</li>
-          <li><div class="lm"></div>Preencher as massas com dados reais do ambiente de HML</li>
-          <li><div class="lm"></div>Confirmar as mensagens de erro exatas dos cenários 400/422</li>
-          <li><div class="lm"></div>Validar as regras de negócio específicas do domínio</li>
-          <li><div class="lm"></div>Propor cenários que só fazem sentido com contexto do produto</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════
-     SLIDE 11 — RESULTADOS
-═══════════════════════════════════════ -->
-<div class="slide" id="s10">
-  <div class="topbar">
-    <div class="topbar-brand">Visão 360 IA</div>
-    <div class="topbar-tag">Resultados</div>
-  </div>
-  <div class="body">
-    <div class="stitle">
-      <div class="eye">Impacto Mensurável</div>
-      <h2>O que o <em>Visão 360 IA</em> entrega</h2>
-      <p>Baseado na execução real no projeto ceat-automacao-qa — os números variam por controller e número de endpoints.</p>
-    </div>
-    <div class="metrics">
-      <div class="metric">
-        <div class="mval mv-g">N+</div>
-        <div class="mlbl">Artefatos por execução<br/>(varia por endpoints cobertos)</div>
-      </div>
-      <div class="metric">
-        <div class="mval mv-gr">5+</div>
-        <div class="mlbl">Cenários por endpoint<br/>positivos e negativos</div>
-      </div>
-      <div class="metric">
-        <div class="mval mv-c">&lt;5<span style="font-size:22px;font-weight:700">min</span></div>
-        <div class="mlbl">Do input ao artefato<br/>pronto para execução</div>
-      </div>
-      <div class="metric">
-        <div class="mval mv-p">7</div>
-        <div class="mlbl">Agentes especializados<br/>no pipeline</div>
-      </div>
-    </div>
-    <div class="g2">
-      <div class="card" style="border-color:rgba(0,80,200,.2)">
-        <h3>Ganho de produtividade</h3>
-        <p>Um endpoint que levava entre 1 e 3 horas para ser coberto passa a levar menos de 5 minutos. Em uma sprint com 10 endpoints novos, isso representa mais de um dia de trabalho recuperado — sem abrir mão de qualidade ou rastreabilidade.</p>
-      </div>
-      <div class="card" style="border-color:rgba(232,180,0,.2)">
-        <h3>Consistência e escalabilidade</h3>
-        <p>O sistema conhece as convenções do projeto e as aplica sempre da mesma forma, independente de quem o usa. Novos membros do time geram artefatos no padrão correto desde o primeiro dia, sem curva de aprendizado sobre estrutura de arquivos.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════
-     SLIDE 12 — ENCERRAMENTO
-═══════════════════════════════════════ -->
-<div class="slide" id="s11">
-  <div class="topbar">
-    <div class="topbar-brand">Visão 360 IA</div>
-    <div class="topbar-tag">Próximos Passos</div>
-  </div>
-  <div class="cta-wrap">
-    <div class="cta-bg"></div>
-    <h2 class="cta-h">Disponível para uso <span>agora</span></h2>
-    <p class="cta-sub">
-      O sistema já está configurado no workspace do projeto. Para qualquer novo endpoint, basta fornecer o JSON e o pipeline faz o restante.
-    </p>
-    <div class="cta-cards">
-      <div class="cta-card">
-        <div class="cnum">01</div>
-        <h4>Referencie o prompt</h4>
-        <p>No Copilot, use <code>#file:visao360-automation.prompt.md</code> e informe os parâmetros do endpoint</p>
-      </div>
-      <div class="cta-card">
-        <div class="cnum">02</div>
-        <h4>Forneça o JSON</h4>
-        <p>Preencha <code>project</code>, <code>controller</code>, <code>swaggerUrl</code> e <code>endpoints</code> — menos de 2 minutos</p>
-      </div>
-      <div class="cta-card">
-        <div class="cnum">03</div>
-        <h4>Revise e execute</h4>
-        <p>Ajuste os placeholders com dados reais de HML e execute no Cypress</p>
-      </div>
-    </div>
-    <div class="cta-note">
-      Documentação em <code>Visao360IA/README.md</code> · Regras em <code>Visao360IA/guards/guardrails.md</code>
-    </div>
-  </div>
-</div>
-
-</div><!-- /deck -->
-
-<nav class="nav">
-  <button id="btn-prev" onclick="go(-1)" disabled>‹</button>
-  <div class="dots" id="dots"></div>
-  <div class="counter" id="counter">1 / 12</div>
-  <button id="btn-next" onclick="go(1)">›</button>
-</nav>
-
-<div class="key-hint">
-  <kbd>←</kbd> <kbd>→</kbd> navegar &nbsp;|&nbsp; <kbd>F</kbd> fullscreen
-</div>
-
-<script>
-  const slides = document.querySelectorAll('.slide');
-  const total  = slides.length;
-  let   cur    = 0;
-
-  const dotsEl  = document.getElementById('dots');
-  const ctEl    = document.getElementById('counter');
-  const pbar    = document.getElementById('pbar');
-  const btnPrev = document.getElementById('btn-prev');
-  const btnNext = document.getElementById('btn-next');
-
-  for (let i = 0; i < total; i++) {
-    const d = document.createElement('div');
-    d.className = 'dot' + (i === 0 ? ' active' : '');
-    d.onclick = () => goTo(i);
-    dotsEl.appendChild(d);
-  }
-
-  function goTo(idx) {
-    if (idx < 0 || idx >= total || idx === cur) return;
-    slides[cur].classList.remove('active');
-    slides[cur].classList.add('out');
-    setTimeout(() => slides[cur].classList.remove('out'), 500);
-    cur = idx;
-    slides[cur].classList.add('active');
-    dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
-    ctEl.textContent = `${cur + 1} / ${total}`;
-    pbar.style.width = `${((cur + 1) / total) * 100}%`;
-    btnPrev.disabled = cur === 0;
-    btnNext.disabled = cur === total - 1;
-  }
-
-  function go(d) { goTo(cur + d); }
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
-    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
-    if (e.key === 'f' || e.key === 'F')
-      document.fullscreenElement
-        ? document.exitFullscreen()
-        : document.documentElement.requestFullscreen();
-  });
-
-  pbar.style.width = `${(1 / total) * 100}%`;
-</script>
+        updateUI();
+    </script>
 </body>
 </html>
