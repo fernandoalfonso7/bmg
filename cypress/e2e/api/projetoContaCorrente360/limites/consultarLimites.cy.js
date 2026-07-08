@@ -1,4 +1,4 @@
-// @testExecutionKey=SOCT-XXXX
+// @testExecutionKey=SOCT-3619
 
 import { limitesRoutes }
   from '../../../../routes/projetoContaCorrente360/limites.routes'
@@ -22,7 +22,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT001 - Consultar limites informando agencia e conta debito - retorna 200',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4825',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@smoke', '@e2e']
       },
       () => {
@@ -64,7 +64,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT002 - Consultar limites informando tipo-conta valido - retorna 200',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4826',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@e2e']
       },
       () => {
@@ -107,7 +107,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT003 - Consultar limites informando canal valido - retorna 200',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4827',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@e2e']
       },
       () => {
@@ -148,10 +148,9 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it(
-      'CT004 - Consultar limites com tipo-conta sem resultado - retorna 204',
+    it('CT004 - Consultar limites com tipo-conta sem resultado - retorna 204',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4828',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@e2e']
       },
       () => {
@@ -178,10 +177,9 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it(
-      'CT005 - Consultar limites com canal sem resultado - retorna 204',
+    it('CT005 - Consultar limites com canal sem resultado - retorna 204',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4829',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@e2e']
       },
       () => {
@@ -208,10 +206,9 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it(
-      'CT006 - Consultar limites sem parametros obrigatorios - retorna 400',
+    it('CT006 - Consultar limites sem parametros obrigatorios - retorna 400',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4830',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@e2e']
       },
       () => {
@@ -248,10 +245,9 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it(
-      'CT007 - Consultar limites com agencia acima do permitido - retorna 400',
+    it('CT007 - Consultar limites com agencia acima do permitido - retorna 400',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4831',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@e2e']
       },
       () => {
@@ -291,10 +287,9 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it(
-      'CT008 - Consultar limites com conta debito igual a zero - retorna 400',
+    it('CT008 - Consultar limites com conta debito igual a zero - retorna 400',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4832',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@e2e']
       },
       () => {
@@ -334,10 +329,9 @@ describe('CEAT - Conta Corrente 360', () => {
       }
     )
 
-    it(
-      'CT009 - Consultar limites com parametros invalidos - retorna 400',
+    it('CT009 - Consultar limites com parametros invalidos - retorna 400',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4833',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@e2e']
       },
       () => {
