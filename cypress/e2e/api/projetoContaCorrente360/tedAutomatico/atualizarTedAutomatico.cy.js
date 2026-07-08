@@ -14,10 +14,12 @@ describe('CEAT - Conta Corrente 360', () => {
       cy.gerarTokenCeat()
     })
 
+
     beforeEach(() => {
       Cypress.env('tipoTeste', 'api')
       Cypress.env('apiProjeto', 'projetoContaCorrente360')
       Cypress.env('apiGrupo', 'tedAutomatico')
+      Cypress.env('cpfTedAutomatico', '85233564289')
     })
 
     it('CT001 - Atualizar TED automático com dados válidos - retorna 200', {
@@ -35,16 +37,8 @@ describe('CEAT - Conta Corrente 360', () => {
         body: params.body
       })
 
-      // ✅ EXECUTA UPDATE
-      cy.requestGlobal(
-        'PUT',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        tedAutomaticoRoutes.atualizar,
-        {
-          body: params.body,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+      executarRequest(params.body)
+        .then((response) => {
 
         cy.validarStatusCode(response, 200)
 
@@ -63,17 +57,9 @@ describe('CEAT - Conta Corrente 360', () => {
     }, () => {
 
       const params = data.payloadVazio
-
-      cy.requestGlobal(
-        'PUT',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        tedAutomaticoRoutes.atualizar,
-        {
-          body: params.body,
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+      
+      executarRequest(params.body, false)
+        .then((response) => {
 
         cy.validarStatusCode(response, 400)
 
@@ -133,16 +119,8 @@ describe('CEAT - Conta Corrente 360', () => {
 
       const params = data.beneficioInexistente
 
-      cy.requestGlobal(
-        'PUT',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        tedAutomaticoRoutes.atualizar,
-        {
-          body: params.body,
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+      executarRequest(params.body, false)
+        .then((response) => {
 
         cy.validarStatusCode(response, 422)
 
@@ -163,5 +141,24 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
   })
+
+  function executarRequest(body, failOnStatusCode = false) {
+
+  return cy.requestGlobal(
+    'PUT',
+    Cypress.env('url').ceat.projetoContaCorrente360,
+    tedAutomaticoRoutes.atualizar,
+    {
+      body,
+      failOnStatusCode,
+      headers: {
+        'x-api-documento': Cypress.env('cpfTedAutomatico')
+      },
+      auth: {
+        bearer: Cypress.env('authTokenCeat')
+      }
+    }
+  )
+}
 
 })

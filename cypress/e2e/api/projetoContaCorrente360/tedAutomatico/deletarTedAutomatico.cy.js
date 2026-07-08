@@ -18,6 +18,7 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('tipoTeste', 'api')
       Cypress.env('apiProjeto', 'projetoContaCorrente360')
       Cypress.env('apiGrupo', 'tedAutomatico')
+      Cypress.env('cpfTedAutomatico', '85233564289')
     })
 
     it('CT001 - Deletar TED automático com beneficioId válido - retorna 200', {
@@ -39,19 +40,10 @@ describe('CEAT - Conta Corrente 360', () => {
         body: params.body 
       })
 
-      // ✅ EXECUTA DELETE
-      cy.requestGlobal(
-        'DELETE',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        route,
-        {
-          qs: {
-            origem: params.origem,
-            usuario: params.usuario
-          },
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+    executarRequest(route, {
+      origem: params.origem,
+      usuario: params.usuario
+    }).then((response) => {
 
         cy.validarStatusCode(response, 200)
 
@@ -72,18 +64,13 @@ describe('CEAT - Conta Corrente 360', () => {
       const params = data.beneficioIdInexistente
       const route = tedAutomaticoRoutes.deletar.replace('{beneficioId}', params.beneficioId)
 
-      cy.requestGlobal(
-        'DELETE',
-        Cypress.env('url').ceat.projetoContaCorrente360,
+      executarRequest(
         route,
         {
-          qs: {
-            origem: params.origem,
-            usuario: params.usuario
-          },
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
+          origem: params.origem,
+          usuario: params.usuario
+        },
+        false
       ).then((response) => {
 
         cy.validarStatusCode(response, 422)
@@ -105,4 +92,24 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
   })
+
+  function executarRequest(route, qs, failOnStatusCode = false) {
+
+    return cy.requestGlobal(
+      'DELETE',
+      Cypress.env('url').ceat.projetoContaCorrente360,
+      route,
+      {
+        qs,
+        failOnStatusCode,
+        headers: {
+          'x-api-documento': Cypress.env('cpfTedAutomatico')
+        },
+        auth: {
+          bearer: Cypress.env('authTokenCeat')
+        }
+      }
+    )
+  }
+
 })

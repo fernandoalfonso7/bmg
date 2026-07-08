@@ -18,7 +18,12 @@ Cypress.Commands.add('garantirTedAutomaticoInexistente', (payload) => {
     Cypress.env('url').ceat.projetoContaCorrente360,
     consultarRoute,
     {
-      auth: { bearer: Cypress.env('authTokenCeat') },
+      headers: {
+        'x-api-documento': Cypress.env('cpfTedAutomatico')
+      },
+      auth: {
+        bearer: Cypress.env('authTokenCeat')
+      },
       failOnStatusCode: false
     }
   ).then((response) => {
@@ -41,7 +46,12 @@ Cypress.Commands.add('garantirTedAutomaticoInexistente', (payload) => {
             origem: payload.origem,
             usuario: payload.usuario
           },
-          auth: { bearer: Cypress.env('authTokenCeat') },
+          headers: {
+            'x-api-documento': Cypress.env('cpfTedAutomatico')
+          },
+          auth: {
+            bearer: Cypress.env('authTokenCeat')
+          },
           failOnStatusCode: false
         }
       ).then(() => {

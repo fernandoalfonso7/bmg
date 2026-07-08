@@ -10,11 +10,14 @@ describe('CEAT - Conta Corrente 360', () => {
       cy.gerarTokenCeat()
     })
 
+
     beforeEach(() => {
       Cypress.env('tipoTeste', 'api')
       Cypress.env('apiProjeto', 'projetoContaCorrente360')
       Cypress.env('apiGrupo', 'favorecidos')
+      Cypress.env('cpfFavorecido', '85233564289')
     })
+
 
     it('CT001 - atualizar favorecido com sucesso - retorna 200', {
       jiraKey: 'SOCT-4176',
@@ -27,18 +30,12 @@ describe('CEAT - Conta Corrente 360', () => {
         .replace('{agencia}', params.path.agencia)
         .replace('{conta}', params.path.conta)
 
-      cy.garantirFavorecidoParaAtualizacao(params)
-        .then((bodyAjustado) => {
+ 
+    cy.garantirFavorecidoParaAtualizacao(params)
+      .then((bodyAjustado) => {
 
-          cy.requestGlobal(
-            'PUT',
-            Cypress.env('url').ceat.projetoContaCorrente360,
-            route,
-            {
-              body: bodyAjustado,
-              auth: { bearer: Cypress.env('authTokenCeat') }
-            }
-          ).then((response) => {
+        executarRequest(route, bodyAjustado)
+          .then((response) => {
 
             cy.validarStatusCode(response, 200)
 
@@ -50,8 +47,10 @@ describe('CEAT - Conta Corrente 360', () => {
             expect(response.body.success).to.eq(true)
             expect(response.body.data).to.eq('OK')
           })
-        })
+      })
+
     })
+
 
     it('CT002 - agencia invalida e conta valida - retorna 422', {
       jiraKey: 'SOCT-4177',
@@ -63,15 +62,8 @@ describe('CEAT - Conta Corrente 360', () => {
         .replace('{agencia}', params.path.agencia)
         .replace('{conta}', params.path.conta)
 
-      cy.requestGlobal('PUT',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        route,
-        {
-          body: params.body,
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
         cy.validarStatusCode(response, 422)
         cy.validarSchemaResposta(
@@ -96,15 +88,8 @@ describe('CEAT - Conta Corrente 360', () => {
         .replace('{agencia}', params.path.agencia)
         .replace('{conta}', params.path.conta)
 
-      cy.requestGlobal('PUT',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        route,
-        {
-          body: params.body,
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
         cy.validarStatusCode(response, 422)
         cy.validarSchemaResposta(
@@ -129,15 +114,8 @@ describe('CEAT - Conta Corrente 360', () => {
         .replace('{agencia}', params.path.agencia)
         .replace('{conta}', params.path.conta)
 
-      cy.requestGlobal('PUT',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        route,
-        {
-          body: params.body,
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
         cy.validarStatusCode(response, 400)
         cy.validarSchemaResposta(
@@ -162,15 +140,8 @@ describe('CEAT - Conta Corrente 360', () => {
         .replace('{agencia}', params.path.agencia)
         .replace('{conta}', params.path.conta)
 
-      cy.requestGlobal('PUT',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        route,
-        {
-          body: params.body,
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
         cy.validarStatusCode(response, 400)
         cy.validarSchemaResposta(
@@ -195,15 +166,8 @@ describe('CEAT - Conta Corrente 360', () => {
         .replace('{agencia}', params.path.agencia)
         .replace('{conta}', params.path.conta)
 
-      cy.requestGlobal('PUT',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        route,
-        {
-          body: params.body,
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
         cy.validarStatusCode(response, 400)
         cy.validarSchemaResposta(
@@ -229,15 +193,8 @@ describe('CEAT - Conta Corrente 360', () => {
         .replace('{agencia}', params.path.agencia)
         .replace('{conta}', params.path.conta)
 
-      cy.requestGlobal('PUT',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        route,
-        {
-          body: params.body,
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
         cy.validarStatusCode(response, 400)
         cy.validarSchemaResposta(
@@ -262,15 +219,8 @@ describe('CEAT - Conta Corrente 360', () => {
         .replace('{agencia}', params.path.agencia)
         .replace('{conta}', params.path.conta)
 
-      cy.requestGlobal('PUT',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        route,
-        {
-          body: params.body,
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
         cy.validarStatusCode(response, 422)
         cy.validarSchemaResposta(
@@ -295,15 +245,8 @@ describe('CEAT - Conta Corrente 360', () => {
         .replace('{agencia}', params.path.agencia)
         .replace('{conta}', params.path.conta)
 
-      cy.requestGlobal('PUT',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        route,
-        {
-          body: params.body,
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
         cy.validarStatusCode(response, 422)
         cy.validarSchemaResposta(
@@ -319,4 +262,24 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
   })
+
+    function executarRequest(route, body, failOnStatusCode = false) {
+
+      return cy.requestGlobal(
+        'PUT',
+        Cypress.env('url').ceat.projetoContaCorrente360,
+        route,
+        {
+          body,
+          failOnStatusCode,
+          headers: {
+            'x-api-documento': Cypress.env('cpfFavorecido')
+          },
+          auth: {
+            bearer: Cypress.env('authTokenCeat')
+          }
+        }
+      )
+    }
+
 })

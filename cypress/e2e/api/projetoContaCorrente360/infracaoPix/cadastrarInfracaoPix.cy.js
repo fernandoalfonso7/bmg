@@ -152,10 +152,14 @@ describe('CEAT - Conta Corrente 360', () => {
       { jiraKey: 'SOCT-4264', tags: ['@api', '@ceat', '@infracaoPix'] },
       () => {
 
-      const massa = {
-        ...criarInfracaoPixParams.dadosDuplicados,
-        dataAbertura: new Date().toISOString()
-      }
+
+    const massa = {
+      ...criarInfracaoPixParams.dadosDuplicados,
+      dataAbertura: new Date(
+        Date.now() - 3 * 60 * 60 * 1000
+      ).toISOString()
+    }
+
 
       cy.requestGlobal(
         'POST',

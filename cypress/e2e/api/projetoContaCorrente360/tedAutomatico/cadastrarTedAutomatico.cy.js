@@ -18,6 +18,7 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('tipoTeste', 'api')
       Cypress.env('apiProjeto', 'projetoContaCorrente360')
       Cypress.env('apiGrupo', 'tedAutomatico')
+      Cypress.env('cpfTedAutomatico', '85233564289')
     })
 
     // ✅ CT001 - Cadastro com sucesso
@@ -34,15 +35,8 @@ describe('CEAT - Conta Corrente 360', () => {
         usuario: params.body.usuario
       })
 
-      cy.requestGlobal(
-        'POST',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        tedAutomaticoRoutes.cadastrar,
-        {
-          body: params.body,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+      executarRequest(params.body)
+        .then((response) => {
 
         cy.validarStatusCode(response, 200)
 
@@ -64,16 +58,8 @@ describe('CEAT - Conta Corrente 360', () => {
 
       const params = data.cadastroExistente
 
-      cy.requestGlobal(
-        'POST',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        tedAutomaticoRoutes.cadastrar,
-        {
-          body: params.body,
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+      executarRequest(params.body, false)
+        .then((response) => {
 
         cy.validarStatusCode(response, 422)
 
@@ -101,16 +87,8 @@ describe('CEAT - Conta Corrente 360', () => {
 
       const params = data.payloadVazio
 
-      cy.requestGlobal(
-        'POST',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        tedAutomaticoRoutes.cadastrar,
-        {
-          body: params.body,
-          failOnStatusCode: false,
-          auth: { bearer: Cypress.env('authTokenCeat') }
-        }
-      ).then((response) => {
+      executarRequest(params.body, false)
+        .then((response) => {
 
         cy.validarStatusCode(response, 400)
 
@@ -136,5 +114,24 @@ describe('CEAT - Conta Corrente 360', () => {
     })
 
   })
+
+  function executarRequest(body, failOnStatusCode = false) {
+
+  return cy.requestGlobal(
+    'POST',
+    Cypress.env('url').ceat.projetoContaCorrente360,
+    tedAutomaticoRoutes.cadastrar,
+    {
+      body,
+      failOnStatusCode,
+      headers: {
+        'x-api-documento': Cypress.env('cpfTedAutomatico')
+      },
+      auth: {
+        bearer: Cypress.env('authTokenCeat')
+      }
+    }
+  )
+}
 
 })

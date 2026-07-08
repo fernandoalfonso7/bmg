@@ -1,4 +1,4 @@
-// @testExecutionKey=SOCT-XXXX
+// @testExecutionKey=SOCT-3619
 
 import { contaCorrenteVinculoRoutes }
   from '../../../../routes/projetoContaCorrente360/contaCorrenteVinculo.routes'

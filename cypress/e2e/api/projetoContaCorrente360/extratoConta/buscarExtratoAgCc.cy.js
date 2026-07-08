@@ -32,6 +32,7 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('tipoTeste', 'api')
       Cypress.env('apiProjeto', 'projetoContaCorrente360')
       Cypress.env('apiGrupo', 'extrato-conta')
+      Cypress.env('cpfExtrato', '85233564289')
       queryParams = null
     })
 
@@ -394,7 +395,12 @@ describe('CEAT - Conta Corrente 360', () => {
         {
           failOnStatusCode,
           qs,
-          auth: { bearer: Cypress.env('authTokenCeat') }
+          headers: {
+            'x-api-documento': Cypress.env('cpfExtrato')
+          },
+          auth: {
+            bearer: Cypress.env('authTokenCeat')
+          }
         }
       )
     }

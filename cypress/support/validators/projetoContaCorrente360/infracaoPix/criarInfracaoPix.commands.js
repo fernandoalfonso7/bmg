@@ -14,7 +14,9 @@ Cypress.Commands.add('criarInfracaoPix', (massa, options = {}) => {
     const idempotencyId =
       options.idempotencyId || identificadorTransacao
 
-    const dataAberturaAtual = new Date().toISOString()
+    const dataAberturaAtual = new Date(
+      Date.now() - 3 * 60 * 60 * 1000
+    ).toISOString()
 
     cy.log(`ID Transacao: ${identificadorTransacao}`)
     cy.log(`ID Fim-a-Fim: ${identificadorFimaFim}`)
