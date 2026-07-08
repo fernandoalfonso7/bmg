@@ -1,4 +1,4 @@
-// @testExecutionKey=SOCT-XXXX
+// @testExecutionKey=SOCT-3619
 
 import { limitesRoutes }
   from '../../../../routes/projetoContaCorrente360/limites.routes'
@@ -22,7 +22,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT001 - Histórico Pix - Consulta com todos os parâmetros válidos - Retorno 200',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4441',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix', '@smoke']
       },
       () => {
@@ -57,20 +57,14 @@ describe('CEAT - Conta Corrente 360', () => {
             response.body
           )
 
-          expect(response.body.success).to.eq(true)
-          expect(response.body.code).to.eq(200)
-          expect(response.body.data).to.have.property('itens')
-          expect(response.body.data).to.have.property('total')
-          expect(response.body.data).to.have.property('tamanhoPagina')
-          expect(response.body.data).to.have.property('paginaAtual')
-          expect(response.body.data).to.have.property('totalPaginas')
+          cy.validarHistoricoLimitePix200(response)
         })
       }
     )
 
     it('CT002 - Histórico Pix - Consulta apenas com inscrição válida - Retorno 200',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4442',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -95,13 +89,15 @@ describe('CEAT - Conta Corrente 360', () => {
             'projetoContaCorrente360/limites/getHistoricoLimitePix200.json',
             response.body
           )
+
+          cy.validarHistoricoLimitePix200(response)
         })
       }
     )
 
     it('CT003 - Histórico Pix - Consulta com tipo-limite ClientGlobal - Retorno 200',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4443',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -131,13 +127,15 @@ describe('CEAT - Conta Corrente 360', () => {
             'projetoContaCorrente360/limites/getHistoricoLimitePix200.json',
             response.body
           )
+
+          cy.validarHistoricoLimitePix200(response)
         })
       }
     )
 
     it('CT004 - Histórico Pix - Consulta com tipo-limite ClientFavored - Retorno 200',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4448',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -167,13 +165,15 @@ describe('CEAT - Conta Corrente 360', () => {
             'projetoContaCorrente360/limites/getHistoricoLimitePix200.json',
             response.body
           )
+
+          cy.validarHistoricoLimitePix200(response)
         })
       }
     )
 
     it('CT005 - Histórico Pix - Consulta com limite de tamanho-paginação - Retorno 200',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4449',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -204,13 +204,15 @@ describe('CEAT - Conta Corrente 360', () => {
             'projetoContaCorrente360/limites/getHistoricoLimitePix200.json',
             response.body
           )
+
+          cy.validarHistoricoLimitePix200(response)
         })
       }
     )
 
     it('CT006 - Histórico Pix - Consulta com inscrição válida sem histórico - Retorno 204',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4450',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -242,7 +244,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT007 - Histórico Pix - Consulta com inscrição válida e conta inexistente - Retorno 204',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4451',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -278,7 +280,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT008 - Histórico Pix - Consulta com inscrição válida e agência inexistente - Retorno 204',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4452',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -314,7 +316,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT009 - Histórico Pix - Consulta com tipo sem dados - Retorno 204',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4453',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -351,7 +353,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT010 - Histórico Pix - Consulta com filtro de período sem dados - Retorno 204',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4454',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -387,7 +389,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT011 - Histórico Pix - Consulta com número fora do range de dados - Retorno 204',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4455',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -424,7 +426,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT012 - Histórico Pix - Consulta com inscrição inválida (formato CPF) - Retorno 400',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4456',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -463,7 +465,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT013 - Histórico Pix - Consulta com tamanho-página e número-página igual a zero - Retorno 400',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4457',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -510,7 +512,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT014 - Histórico Pix - Consulta com formato inválido de data-início e data-fim - Retorno 400',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4458',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -553,7 +555,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT015 - Histórico Pix - Consulta com tipo-limite inválido - Retorno 400',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4459',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
@@ -595,7 +597,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     it('CT016 - Histórico Pix - Consulta com data-início maior que data-fim - Retorno 400',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4841',
         tags: ['@api', '@ceat', '@contaCorrente360', '@limites', '@historicoLimitePix']
       },
       () => {
