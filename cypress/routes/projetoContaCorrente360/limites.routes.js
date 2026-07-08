@@ -2,6 +2,7 @@
  * Rotas do grupo "limites"
  * Projeto: CEAT - Conta Corrente 360
  */
-export const limitesPixRoutes = {
+export const limitesRoutes = {
+  consultarLimites: '/v1/limites',
   consultarLimitesPix: '/v1/limites/pix'
 }

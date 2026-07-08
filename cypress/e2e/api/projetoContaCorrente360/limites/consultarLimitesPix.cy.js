@@ -1,6 +1,6 @@
 ﻿// @testExecutionKey=SOCT-3619
 
-import { limitesPixRoutes }
+import { limitesRoutes }
   from '../../../../routes/projetoContaCorrente360/limitesPix.routes'
 
 import { limitesPixParams }
@@ -32,7 +32,7 @@ describe('CEAT - Conta Corrente 360', () => {
         cy.requestGlobal(
           'GET',
           Cypress.env('url').ceat.projetoContaCorrente360,
-          limitesPixRoutes.consultarLimitesPix,
+          limitesPix.consultarLimitesPix,
           {
             qs: {
               'tipo-pagamento': params.tipoPagamento,
@@ -70,7 +70,7 @@ describe('CEAT - Conta Corrente 360', () => {
         cy.requestGlobal(
           'GET',
           Cypress.env('url').ceat.projetoContaCorrente360,
-          limitesPixRoutes.consultarLimitesPix,
+          limitesRoutes.consultarLimitesPix,
           {
             qs: {
               'tipo-pagamento': params.tipoPagamento,
@@ -104,7 +104,7 @@ describe('CEAT - Conta Corrente 360', () => {
         cy.requestGlobal(
           'GET',
           Cypress.env('url').ceat.projetoContaCorrente360,
-          limitesPixRoutes.consultarLimitesPix,
+          limitesRoutes.consultarLimitesPix,
           {
             failOnStatusCode: false,
             qs: {},
@@ -142,7 +142,7 @@ describe('CEAT - Conta Corrente 360', () => {
         cy.requestGlobal(
           'GET',
           Cypress.env('url').ceat.projetoContaCorrente360,
-          limitesPixRoutes.consultarLimitesPix,
+          limitesRoutes.consultarLimitesPix,
           {
             failOnStatusCode: false,
             qs: {
@@ -185,7 +185,7 @@ describe('CEAT - Conta Corrente 360', () => {
         cy.requestGlobal(
           'GET',
           Cypress.env('url').ceat.projetoContaCorrente360,
-          limitesPixRoutes.consultarLimitesPix,
+          limitesRoutes.consultarLimitesPix,
           {
             failOnStatusCode: false,
             qs: {

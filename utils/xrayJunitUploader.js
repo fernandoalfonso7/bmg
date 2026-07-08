@@ -29,8 +29,8 @@ async function xrayJunitUploader(spec, results, env) {
     console.log('Arquivo XML encontrado no caminho:', xmlPath);
 
     // Pega credenciais de autenticacao
-    const clientId = 'DB5ED45233CA4C8C9450C1AE713C1933'
-    const clientSecret = '479bd8406cd611e374bb696b8d81ad911897a6e4d17229714c8a38ba7a72e91b'
+    const clientId = '7A8A7CCBAA5E4E418817BF3F9B7133F2'
+    const clientSecret = '67704daffa6de88fffdac070ebf2de291e8a02b8daea2b0ddae061f364548105'
     if (!clientId || !clientSecret) {
         console.log ('Credenciais nao encontradas.')
         return
