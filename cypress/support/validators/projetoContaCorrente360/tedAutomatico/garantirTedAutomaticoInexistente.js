@@ -1,6 +1,9 @@
 import { tedAutomaticoRoutes }
   from '../../../../routes/projetoContaCorrente360/tedAutomatico.routes'
 
+import { cadastrarTedAutomaticoData }
+  from '../../../data/projetoContaCorrente360/tedAutomatico/cadastrarTedAutomatico.data'
+
 /**
  * Garante que um TED automático para o benefício informado não existe,
  * deletando-o caso esteja cadastrado.
@@ -19,7 +22,7 @@ Cypress.Commands.add('garantirTedAutomaticoInexistente', (payload) => {
     consultarRoute,
     {
       headers: {
-        'x-api-documento': Cypress.env('cpfTedAutomatico')
+        'x-api-documento': cadastrarTedAutomaticoData.documento
       },
       auth: {
         bearer: Cypress.env('authTokenCeat')
@@ -32,7 +35,7 @@ Cypress.Commands.add('garantirTedAutomaticoInexistente', (payload) => {
 
     if (registroExiste) {
 
-      cy.log(`⚠️ TED encontrado → realizando exclusão`)
+      cy.log('⚠️ TED encontrado → realizando exclusão')
 
       const deletarRoute = tedAutomaticoRoutes.deletar
         .replace('{beneficioId}', payload.beneficioId)
@@ -47,7 +50,7 @@ Cypress.Commands.add('garantirTedAutomaticoInexistente', (payload) => {
             usuario: payload.usuario
           },
           headers: {
-            'x-api-documento': Cypress.env('cpfTedAutomatico')
+            'x-api-documento': cadastrarTedAutomaticoData.documento
           },
           auth: {
             bearer: Cypress.env('authTokenCeat')
@@ -59,7 +62,7 @@ Cypress.Commands.add('garantirTedAutomaticoInexistente', (payload) => {
       })
 
     } else {
-      cy.log(`✅ TED não existe → pode cadastrar`)
+      cy.log('✅ TED não existe → pode cadastrar')
     }
 
     return null

@@ -21,7 +21,7 @@ Cypress.Commands.add('garantirTedAutomaticoExistente', (payload) => {
     consultarRoute,
     {
       headers: {
-        'x-api-documento': '85233564289'
+        'x-api-documento': cadastrarTedAutomaticoData.documento
       },
       auth: {
         bearer: Cypress.env('authTokenCeat')
@@ -35,7 +35,7 @@ Cypress.Commands.add('garantirTedAutomaticoExistente', (payload) => {
       return null
     }
 
-    cy.log(`⚠️ TED automático NÃO encontrado → realizando inclusão`)
+    cy.log('⚠️ TED automático NÃO encontrado → realizando inclusão')
 
     const incluirRoute = tedAutomaticoRoutes.cadastrar
 
@@ -53,7 +53,7 @@ Cypress.Commands.add('garantirTedAutomaticoExistente', (payload) => {
       {
         body,
         headers: {
-          'x-api-documento': '85233564289'
+          'x-api-documento': cadastrarTedAutomaticoData.documento
         },
         auth: {
           bearer: Cypress.env('authTokenCeat')

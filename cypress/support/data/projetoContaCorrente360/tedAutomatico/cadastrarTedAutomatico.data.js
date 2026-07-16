@@ -1,4 +1,8 @@
+const X_API_DOCUMENTO = '10140265635'
+
 export const cadastrarTedAutomaticoData = {
+  documento: X_API_DOCUMENTO,
+
 
   // ✅ CT001 - Cadastro válido
   cadastroValido: {

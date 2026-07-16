@@ -1,4 +1,7 @@
+const X_API_DOCUMENTO = '10140265635'
+
 export const favorecidosExclusaoData = {
+    documento: X_API_DOCUMENTO,
 
   //CT001 - Deletar favorecido - retorno 200
   exclusaoSucesso: {

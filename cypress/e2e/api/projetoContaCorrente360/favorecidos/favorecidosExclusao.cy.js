@@ -8,6 +8,27 @@ import { favorecidosExclusaoData as data }
 
 describe('CEAT - Conta Corrente 360', () => {
 
+  const documento = data.documento
+
+  function executarRequest(route, body, failOnStatusCode = false) {
+
+    return cy.requestGlobal(
+      'DELETE',
+      Cypress.env('url').ceat.projetoContaCorrente360,
+      route,
+      {
+        body,
+        failOnStatusCode,
+        headers: {
+          'x-api-documento': documento
+        },
+        auth: {
+          bearer: Cypress.env('authTokenCeat')
+        }
+      }
+    )
+  }
+
   context('Grupo: favorecidos', () => {
 
     before(() => {
@@ -18,7 +39,6 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('tipoTeste', 'api')
       Cypress.env('apiProjeto', 'projetoContaCorrente360')
       Cypress.env('apiGrupo', 'favorecidos')
-      Cypress.env('cpfFavorecido', '85233564289')
     })
 
     it('CT001 - Deletar favorecido - retorno 200',
@@ -36,19 +56,19 @@ describe('CEAT - Conta Corrente 360', () => {
         cy.garantirFavorecidoParaExclusao(params)
           .then((bodyAjustado) => {
 
-        executarRequest(route, bodyAjustado)
-          .then((response) => {
+            executarRequest(route, bodyAjustado)
+              .then((response) => {
 
-              cy.validarStatusCode(response, 200)
+                cy.validarStatusCode(response, 200)
 
-              cy.validarSchemaResposta(
-                'projetoContaCorrente360/favorecidos/deleteFavorecidos200.json',
-                response.body
-              )
+                cy.validarSchemaResposta(
+                  'projetoContaCorrente360/favorecidos/deleteFavorecidos200.json',
+                  response.body
+                )
 
-              expect(response.body.success).to.eq(true)
-              expect(response.body.data).to.eq('OK')
-            })
+                expect(response.body.success).to.eq(true)
+                expect(response.body.data).to.eq('OK')
+              })
           })
       }
     )
@@ -68,20 +88,20 @@ describe('CEAT - Conta Corrente 360', () => {
         executarRequest(route, params.body, false)
           .then((response) => {
 
-          cy.validarStatusCode(response, 422)
+            cy.validarStatusCode(response, 422)
 
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/deleteFavorecidos422.json',
-            response.body
-          )
+            cy.validarSchemaResposta(
+              'projetoContaCorrente360/favorecidos/deleteFavorecidos422.json',
+              response.body
+            )
 
-          cy.validarErro422Padrao(response, [
-            {
-              key: 'erro',
-              messages: ['O favorecido de identificador 1497204 não existe na base de dados.']
-            }
-          ])
-        })
+            cy.validarErro422Padrao(response, [
+              {
+                key: 'erro',
+                messages: ['O favorecido de identificador 1497204 não existe na base de dados.']
+              }
+            ])
+          })
       }
     )
 
@@ -100,20 +120,20 @@ describe('CEAT - Conta Corrente 360', () => {
         executarRequest(route, params.body, false)
           .then((response) => {
 
-          cy.validarStatusCode(response, 422)
+            cy.validarStatusCode(response, 422)
 
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/deleteFavorecidos422.json',
-            response.body
-          )
+            cy.validarSchemaResposta(
+              'projetoContaCorrente360/favorecidos/deleteFavorecidos422.json',
+              response.body
+            )
 
-          cy.validarErro422Padrao(response, [
-            {
-              key: 'erro',
-              messages: ['O favorecido de identificador 812664 não corresponde com o identificador da conta.']
-            }
-          ])
-        })
+            cy.validarErro422Padrao(response, [
+              {
+                key: 'erro',
+                messages: ['O favorecido de identificador 812664 não corresponde com o identificador da conta.']
+              }
+            ])
+          })
       }
     )
 
@@ -132,23 +152,23 @@ describe('CEAT - Conta Corrente 360', () => {
         executarRequest(route, params.body, false)
           .then((response) => {
 
-          cy.validarStatusCode(response, 422)
+            cy.validarStatusCode(response, 422)
 
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/deleteFavorecidos422.json',
-            response.body
-          )
+            cy.validarSchemaResposta(
+              'projetoContaCorrente360/favorecidos/deleteFavorecidos422.json',
+              response.body
+            )
 
-          const id = params.body[0].id
-          const mensagemEsperada = `O favorecido de identificador ${id} não existe na base de dados.`
+            const id = params.body[0].id
+            const mensagemEsperada = `O favorecido de identificador ${id} não existe na base de dados.`
 
-          cy.validarErro422Padrao(response, [
-            {
-              key: 'erro',
-              messages: [mensagemEsperada]
-            }
-          ])
-        })
+            cy.validarErro422Padrao(response, [
+              {
+                key: 'erro',
+                messages: [mensagemEsperada]
+              }
+            ])
+          })
       }
     )
 
@@ -167,20 +187,20 @@ describe('CEAT - Conta Corrente 360', () => {
         executarRequest(route, params.body, false)
           .then((response) => {
 
-          cy.validarStatusCode(response, 400)
+            cy.validarStatusCode(response, 400)
 
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/deleteFavorecidos400.json',
-            response.body
-          )
+            cy.validarSchemaResposta(
+              'projetoContaCorrente360/favorecidos/deleteFavorecidos400.json',
+              response.body
+            )
 
-          cy.validarErro400Padrao(response, [
-            {
-              key: '',
-              messages: ['A lista de favorecidos a ser deletada deve ser informada.']
-            }
-          ])
-        })
+            cy.validarErro400Padrao(response, [
+              {
+                key: '',
+                messages: ['A lista de favorecidos a ser deletada deve ser informada.']
+              }
+            ])
+          })
       }
     )
 
@@ -199,20 +219,20 @@ describe('CEAT - Conta Corrente 360', () => {
         executarRequest(route, params.body, false)
           .then((response) => {
 
-          cy.validarStatusCode(response, 400)
+            cy.validarStatusCode(response, 400)
 
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/deleteFavorecidos400.json',
-            response.body
-          )
+            cy.validarSchemaResposta(
+              'projetoContaCorrente360/favorecidos/deleteFavorecidos400.json',
+              response.body
+            )
 
-          cy.validarErro400Padrao(response, [
-            {
-              key: 'x[0].IdFavorecido',
-              messages: ['IdFavorecido deve ser informado.']
-            }
-          ])
-        })
+            cy.validarErro400Padrao(response, [
+              {
+                key: 'x[0].IdFavorecido',
+                messages: ['IdFavorecido deve ser informado.']
+              }
+            ])
+          })
       }
     )
 
@@ -231,24 +251,24 @@ describe('CEAT - Conta Corrente 360', () => {
         executarRequest(route, params.body, false)
           .then((response) => {
 
-          cy.validarStatusCode(response, 400)
+            cy.validarStatusCode(response, 400)
 
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/deleteFavorecidos400.json',
-            response.body
-          )
+            cy.validarSchemaResposta(
+              'projetoContaCorrente360/favorecidos/deleteFavorecidos400.json',
+              response.body
+            )
 
-          cy.validarErro400Padrao(response, [
-            {
-              key: 'x[0].Id',
-              messages: ['Id deve ser maior que zero.']
-            },
-            {
-              key: 'x[0].IdFavorecido',
-              messages: ['IdFavorecido deve ser maior que zero.']
-            }
-          ])
-        })
+            cy.validarErro400Padrao(response, [
+              {
+                key: 'x[0].Id',
+                messages: ['Id deve ser maior que zero.']
+              },
+              {
+                key: 'x[0].IdFavorecido',
+                messages: ['IdFavorecido deve ser maior que zero.']
+              }
+            ])
+          })
       }
     )
 
@@ -267,18 +287,18 @@ describe('CEAT - Conta Corrente 360', () => {
         executarRequest(route, params.body, false)
           .then((response) => {
 
-          cy.validarStatusCode(response, 400)
+            cy.validarStatusCode(response, 400)
 
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/deleteFavorecidos400.json',
-            response.body
-          )
+            cy.validarSchemaResposta(
+              'projetoContaCorrente360/favorecidos/deleteFavorecidos400.json',
+              response.body
+            )
 
-          cy.validarErro400Padrao(response, [
-            { key: '[0].id', messages: ["Path '[0].id"] },
-            { key: '[0].idFavorecido', messages: ["Path '[0].idFavorecido"] }
-          ])
-        })
+            cy.validarErro400Padrao(response, [
+              { key: '[0].id', messages: ["Path '[0].id"] },
+              { key: '[0].idFavorecido', messages: ["Path '[0].idFavorecido"] }
+            ])
+          })
       }
     )
 
@@ -297,42 +317,21 @@ describe('CEAT - Conta Corrente 360', () => {
         executarRequest(route, params.body, false)
           .then((response) => {
 
-          cy.validarStatusCode(response, 400)
+            cy.validarStatusCode(response, 400)
 
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/deleteFavorecidos400.json',
-            response.body
-          )
+            cy.validarSchemaResposta(
+              'projetoContaCorrente360/favorecidos/deleteFavorecidos400.json',
+              response.body
+            )
 
-          cy.validarErro400Padrao(response, [
-            {
-              key: 'Agencia',
-              messages: ['O campo Agencia deve ser maior que zero.']
-            }
-          ])
-        })
+            cy.validarErro400Padrao(response, [
+              {
+                key: 'Agencia',
+                messages: ['O campo Agencia deve ser maior que zero.']
+              }
+            ])
+          })
       }
     )
-
   })
-
-  function executarRequest(route, body, failOnStatusCode = false) {
-
-    return cy.requestGlobal(
-      'DELETE',
-      Cypress.env('url').ceat.projetoContaCorrente360,
-      route,
-      {
-        body,
-        failOnStatusCode,
-        headers: {
-          'x-api-documento': Cypress.env('cpfFavorecido')
-        },
-        auth: {
-          bearer: Cypress.env('authTokenCeat')
-        }
-      }
-    )
-  }
-
 })

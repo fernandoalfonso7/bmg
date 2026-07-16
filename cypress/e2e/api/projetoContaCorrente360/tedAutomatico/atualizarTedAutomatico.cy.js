@@ -8,18 +8,36 @@ import { atualizarTedAutomaticoData as data }
 
 describe('CEAT - Conta Corrente 360', () => {
 
+  const documento = data.documento
+
+  function executarRequest(body, failOnStatusCode = false) {
+    return cy.requestGlobal(
+      'PUT',
+      Cypress.env('url').ceat.projetoContaCorrente360,
+      tedAutomaticoRoutes.atualizar,
+      {
+        body,
+        failOnStatusCode,
+        headers: {
+          'x-api-documento': documento
+        },
+        auth: {
+          bearer: Cypress.env('authTokenCeat')
+        }
+      }
+    )
+  }
+
   context('Grupo: TED Automático - Atualização', () => {
 
     before(() => {
       cy.gerarTokenCeat()
     })
 
-
     beforeEach(() => {
       Cypress.env('tipoTeste', 'api')
       Cypress.env('apiProjeto', 'projetoContaCorrente360')
       Cypress.env('apiGrupo', 'tedAutomatico')
-      Cypress.env('cpfTedAutomatico', '85233564289')
     })
 
     it('CT001 - Atualizar TED automático com dados válidos - retorna 200', {
@@ -40,15 +58,15 @@ describe('CEAT - Conta Corrente 360', () => {
       executarRequest(params.body)
         .then((response) => {
 
-        cy.validarStatusCode(response, 200)
+          cy.validarStatusCode(response, 200)
 
-        cy.validarSchemaResposta(
-          'projetoContaCorrente360/tedAutomatico/putTed200.json',
-          response.body
-        )
+          cy.validarSchemaResposta(
+            'projetoContaCorrente360/tedAutomatico/putTed200.json',
+            response.body
+          )
 
-        expect(response.body.success).to.eq(true)
-      })
+          expect(response.body.success).to.eq(true)
+        })
     })
 
     it('CT002 - Atualizar TED automático com payload vazio - retorna 400', {
@@ -57,60 +75,59 @@ describe('CEAT - Conta Corrente 360', () => {
     }, () => {
 
       const params = data.payloadVazio
-      
+
       executarRequest(params.body, false)
         .then((response) => {
 
-        cy.validarStatusCode(response, 400)
+          cy.validarStatusCode(response, 400)
 
-        cy.validarSchemaResposta(
-          'projetoContaCorrente360/tedAutomatico/putTed400.json',
-          response.body
-        )
+          cy.validarSchemaResposta(
+            'projetoContaCorrente360/tedAutomatico/putTed400.json',
+            response.body
+          )
 
-        cy.validarErro400Padrao(response, [
-          {
-            key: 'Origem',
-            messages: ['Origem deve ser maior que zero']
-          },
-          {
-            key: 'Agencia',
-            messages: ['Agência deve ser maior que zero']
-          },
-          {
-            key: 'Usuario',
-            messages: ['Usuário é obrigatório']
-          },
-          {
-            key: 'TipoConta',
-            messages: ['Tipo da conta deve ser maior que zero']
-          },
-          {
-            key: 'CodigoBanco',
-            messages: ['Código do banco deve ser maior que zero']
-          },
-          {
-            key: 'DigitoConta',
-            messages: ['Dígito da conta é obrigatório']
-          },
-          {
-            key: 'NumeroConta',
-            messages: ['Número da conta deve ser maior que zero']
-          },
-          {
-            key: 'DigitoAgencia',
-            messages: ['Dígito da agência é obrigatório']
-          },
-          {
-            key: 'NumeroBeneficio',
-            messages: ['Número do benefício deve ser maior que zero']
-          }
-        ])
+          cy.validarErro400Padrao(response, [
+            {
+              key: 'Origem',
+              messages: ['Origem deve ser maior que zero']
+            },
+            {
+              key: 'Agencia',
+              messages: ['Agência deve ser maior que zero']
+            },
+            {
+              key: 'Usuario',
+              messages: ['Usuário é obrigatório']
+            },
+            {
+              key: 'TipoConta',
+              messages: ['Tipo da conta deve ser maior que zero']
+            },
+            {
+              key: 'CodigoBanco',
+              messages: ['Código do banco deve ser maior que zero']
+            },
+            {
+              key: 'DigitoConta',
+              messages: ['Dígito da conta é obrigatório']
+            },
+            {
+              key: 'NumeroConta',
+              messages: ['Número da conta deve ser maior que zero']
+            },
+            {
+              key: 'DigitoAgencia',
+              messages: ['Dígito da agência é obrigatório']
+            },
+            {
+              key: 'NumeroBeneficio',
+              messages: ['Número do benefício deve ser maior que zero']
+            }
+          ])
 
-        expect(response.body.success).to.eq(false)
-      })
+          expect(response.body.success).to.eq(false)
+        })
     })
-
 
     it('CT003 - Atualizar TED automático com benefício inexistente - retorna 422', {
       jiraKey: 'SOCT-4273',
@@ -122,43 +139,22 @@ describe('CEAT - Conta Corrente 360', () => {
       executarRequest(params.body, false)
         .then((response) => {
 
-        cy.validarStatusCode(response, 422)
+          cy.validarStatusCode(response, 422)
 
-        cy.validarSchemaResposta(
-          'projetoContaCorrente360/tedAutomatico/putTed422.json',
-          response.body
-        )
+          cy.validarSchemaResposta(
+            'projetoContaCorrente360/tedAutomatico/putTed422.json',
+            response.body
+          )
 
-        cy.validarErro422Padrao(response, [
-          {
-            key: 'Erro',
-            messages: ['Registro não encontrado.']
-          }
-        ])
+          cy.validarErro422Padrao(response, [
+            {
+              key: 'Erro',
+              messages: ['Registro não encontrado.']
+            }
+          ])
 
-        expect(response.body.success).to.eq(false)
-      })
+          expect(response.body.success).to.eq(false)
+        })
     })
-
   })
-
-  function executarRequest(body, failOnStatusCode = false) {
-
-  return cy.requestGlobal(
-    'PUT',
-    Cypress.env('url').ceat.projetoContaCorrente360,
-    tedAutomaticoRoutes.atualizar,
-    {
-      body,
-      failOnStatusCode,
-      headers: {
-        'x-api-documento': Cypress.env('cpfTedAutomatico')
-      },
-      auth: {
-        bearer: Cypress.env('authTokenCeat')
-      }
-    }
-  )
-}
-
 })

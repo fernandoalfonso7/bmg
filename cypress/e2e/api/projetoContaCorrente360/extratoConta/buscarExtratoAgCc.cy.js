@@ -18,7 +18,35 @@ import { validarExtratoSaldo }
 import { validarExtratoLancamentos }
   from '../../../../support/validators/projetoContaCorrente360/extratoConta/validarExtratoLancamentos'
 
+
 describe('CEAT - Conta Corrente 360', () => {
+
+  const documento = consultaExtratoLancamentosParams.documento
+
+  function executarRequest(params, failOnStatusCode = false) {
+
+    const rota = extratoContaRoutes.consultarExtratoPorAgenciaConta
+      .replace('{Agencia}', params.agencia)
+      .replace('{Conta}', params.conta)
+
+    const { agencia, conta, ...qs } = params
+
+    return cy.requestGlobal(
+      'GET',
+      Cypress.env('url').ceat.projetoContaCorrente360,
+      rota,
+      {
+        failOnStatusCode,
+        qs,
+        headers: {
+          'x-api-documento': documento
+        },
+        auth: {
+          bearer: Cypress.env('authTokenCeat')
+        }
+      }
+    )
+  }
 
   describe('Grupo: Extrato-Conta | Consultar Extrato', () => {
 
@@ -32,9 +60,9 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('tipoTeste', 'api')
       Cypress.env('apiProjeto', 'projetoContaCorrente360')
       Cypress.env('apiGrupo', 'extrato-conta')
-      Cypress.env('cpfExtrato', '85233564289')
       queryParams = null
     })
+
 
     it('CT01 - Extrato Completo - parâmetros obrigatórios + tipo Default - retorna 200',
       { jiraKey: 'SOCT-3746', tags: ['@api', '@ceat', '@extrato','@smoke'] },
@@ -380,30 +408,6 @@ describe('CEAT - Conta Corrente 360', () => {
       })
     })
 
-    function executarRequest(params, failOnStatusCode = false) {
-
-      const rota = extratoContaRoutes.consultarExtratoPorAgenciaConta
-        .replace('{Agencia}', params.agencia)
-        .replace('{Conta}', params.conta)
-
-      const { agencia, conta, ...qs } = params
-
-      return cy.requestGlobal(
-        'GET',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        rota,
-        {
-          failOnStatusCode,
-          qs,
-          headers: {
-            'x-api-documento': Cypress.env('cpfExtrato')
-          },
-          auth: {
-            bearer: Cypress.env('authTokenCeat')
-          }
-        }
-      )
-    }
 
   })
 })

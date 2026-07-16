@@ -1,4 +1,7 @@
+const X_API_DOCUMENTO = '10140265635'
+
 export const favorecidosCadastroData = {
+  documento: X_API_DOCUMENTO,
 
   // CT001 - Validar cadastro com agencia e conta válidas e payload válido
   cadastroSucesso: {

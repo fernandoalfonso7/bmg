@@ -8,6 +8,26 @@ import { deletarTedAutomaticoData as data }
 
 describe('CEAT - Conta Corrente 360', () => {
 
+  const documento = data.documento
+
+  function executarRequest(route, qs, failOnStatusCode = false) {
+    return cy.requestGlobal(
+      'DELETE',
+      Cypress.env('url').ceat.projetoContaCorrente360,
+      route,
+      {
+        qs,
+        failOnStatusCode,
+        headers: {
+          'x-api-documento': documento
+        },
+        auth: {
+          bearer: Cypress.env('authTokenCeat')
+        }
+      }
+    )
+  }
+
   context('Grupo: TED Automático', () => {
 
     before(() => {
@@ -18,7 +38,6 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('tipoTeste', 'api')
       Cypress.env('apiProjeto', 'projetoContaCorrente360')
       Cypress.env('apiGrupo', 'tedAutomatico')
-      Cypress.env('cpfTedAutomatico', '85233564289')
     })
 
     it('CT001 - Deletar TED automático com beneficioId válido - retorna 200', {
@@ -29,6 +48,7 @@ describe('CEAT - Conta Corrente 360', () => {
     }, () => {
 
       const params = data.valido
+
       const route = tedAutomaticoRoutes.deletar
         .replace('{beneficioId}', params.beneficioId)
 
@@ -37,13 +57,13 @@ describe('CEAT - Conta Corrente 360', () => {
         beneficioId: params.beneficioId,
         origem: params.origem,
         usuario: params.usuario,
-        body: params.body 
+        body: params.body
       })
 
-    executarRequest(route, {
-      origem: params.origem,
-      usuario: params.usuario
-    }).then((response) => {
+      executarRequest(route, {
+        origem: params.origem,
+        usuario: params.usuario
+      }).then((response) => {
 
         cy.validarStatusCode(response, 200)
 
@@ -62,7 +82,9 @@ describe('CEAT - Conta Corrente 360', () => {
     }, () => {
 
       const params = data.beneficioIdInexistente
-      const route = tedAutomaticoRoutes.deletar.replace('{beneficioId}', params.beneficioId)
+
+      const route = tedAutomaticoRoutes.deletar
+        .replace('{beneficioId}', params.beneficioId)
 
       executarRequest(
         route,
@@ -90,26 +112,5 @@ describe('CEAT - Conta Corrente 360', () => {
         expect(response.body.success).to.eq(false)
       })
     })
-
   })
-
-  function executarRequest(route, qs, failOnStatusCode = false) {
-
-    return cy.requestGlobal(
-      'DELETE',
-      Cypress.env('url').ceat.projetoContaCorrente360,
-      route,
-      {
-        qs,
-        failOnStatusCode,
-        headers: {
-          'x-api-documento': Cypress.env('cpfTedAutomatico')
-        },
-        auth: {
-          bearer: Cypress.env('authTokenCeat')
-        }
-      }
-    )
-  }
-
 })

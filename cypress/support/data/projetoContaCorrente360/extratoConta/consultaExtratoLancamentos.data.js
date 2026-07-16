@@ -1,4 +1,7 @@
+const X_API_DOCUMENTO = '10140265635'
+
 export const consultaExtratoLancamentosParams = {
+  documento: X_API_DOCUMENTO,
 
   // CT01 – apenas obrigatórios
   apenasObrigatorios: {

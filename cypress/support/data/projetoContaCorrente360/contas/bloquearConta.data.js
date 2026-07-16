@@ -1,10 +1,8 @@
-// contasBloqueioData.js
-
-const cpfPadrao = '85233564289'
+const X_API_DOCUMENTO = '10140265635'
 
 export const contasBloqueioData = {
 
-  documento: cpfPadrao,
+  documento: X_API_DOCUMENTO,
 
   // CT01 - bloqueio com sucesso
   bloqueioSucesso: {

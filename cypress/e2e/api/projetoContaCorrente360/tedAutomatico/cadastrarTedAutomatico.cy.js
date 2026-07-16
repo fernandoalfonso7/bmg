@@ -8,6 +8,26 @@ import { cadastrarTedAutomaticoData as data }
 
 describe('CEAT - Conta Corrente 360', () => {
 
+  const documento = data.documento
+
+  function executarRequest(body, failOnStatusCode = false) {
+    return cy.requestGlobal(
+      'POST',
+      Cypress.env('url').ceat.projetoContaCorrente360,
+      tedAutomaticoRoutes.cadastrar,
+      {
+        body,
+        failOnStatusCode,
+        headers: {
+          'x-api-documento': documento
+        },
+        auth: {
+          bearer: Cypress.env('authTokenCeat')
+        }
+      }
+    )
+  }
+
   context('Grupo: TED Automático - Cadastro', () => {
 
     before(() => {
@@ -18,7 +38,6 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('tipoTeste', 'api')
       Cypress.env('apiProjeto', 'projetoContaCorrente360')
       Cypress.env('apiGrupo', 'tedAutomatico')
-      Cypress.env('cpfTedAutomatico', '85233564289')
     })
 
     // ✅ CT001 - Cadastro com sucesso
@@ -38,16 +57,16 @@ describe('CEAT - Conta Corrente 360', () => {
       executarRequest(params.body)
         .then((response) => {
 
-        cy.validarStatusCode(response, 200)
+          cy.validarStatusCode(response, 200)
 
-        cy.validarSchemaResposta(
-          'projetoContaCorrente360/tedAutomatico/postTed200.json',
-          response.body
-        )
+          cy.validarSchemaResposta(
+            'projetoContaCorrente360/tedAutomatico/postTed200.json',
+            response.body
+          )
 
-        expect(response.body.success).to.eq(true)
-        expect(response.body.data).to.contain('cadastrado com sucesso')
-      })
+          expect(response.body.success).to.eq(true)
+          expect(response.body.data).to.contain('cadastrado com sucesso')
+        })
     })
 
     // ✅ CT002 - Cadastro já existente
@@ -61,22 +80,22 @@ describe('CEAT - Conta Corrente 360', () => {
       executarRequest(params.body, false)
         .then((response) => {
 
-        cy.validarStatusCode(response, 422)
+          cy.validarStatusCode(response, 422)
 
-        cy.validarSchemaResposta(
-          'projetoContaCorrente360/tedAutomatico/postTed422.json',
-          response.body
-        )
+          cy.validarSchemaResposta(
+            'projetoContaCorrente360/tedAutomatico/postTed422.json',
+            response.body
+          )
 
-        cy.validarErro422Padrao(response, [
-          {
-            key: 'Erro',
-            messages: ['Registro já cadastrado.']
-          }
-        ])
+          cy.validarErro422Padrao(response, [
+            {
+              key: 'Erro',
+              messages: ['Registro já cadastrado.']
+            }
+          ])
 
-        expect(response.body.success).to.eq(false)
-      })
+          expect(response.body.success).to.eq(false)
+        })
     })
 
     // ✅ CT003 - Payload vazio (validação completa)
@@ -90,48 +109,27 @@ describe('CEAT - Conta Corrente 360', () => {
       executarRequest(params.body, false)
         .then((response) => {
 
-        cy.validarStatusCode(response, 400)
+          cy.validarStatusCode(response, 400)
 
-        cy.validarSchemaResposta(
-          'projetoContaCorrente360/tedAutomatico/postTed400.json',
-          response.body
-        )
+          cy.validarSchemaResposta(
+            'projetoContaCorrente360/tedAutomatico/postTed400.json',
+            response.body
+          )
 
-        cy.validarErro400Padrao(response, [
-          { key: 'Origem', messages: ['Origem deve ser maior que zero'] },
-          { key: 'Agencia', messages: ['Agência deve ser maior que zero'] },
-          { key: 'Usuario', messages: ['Usuário é obrigatório'] },
-          { key: 'TipoConta', messages: ['Tipo da conta deve ser maior que zero'] },
-          { key: 'CodigoBanco', messages: ['Código do banco deve ser maior que zero'] },
-          { key: 'DigitoConta', messages: ['Dígito da conta é obrigatório'] },
-          { key: 'NumeroConta', messages: ['Número da conta deve ser maior que zero'] },
-          { key: 'DigitoAgencia', messages: ['Dígito da agência é obrigatório'] },
-          { key: 'NumeroBeneficio', messages: ['Número do benefício deve ser maior que zero'] }
-        ])
+          cy.validarErro400Padrao(response, [
+            { key: 'Origem', messages: ['Origem deve ser maior que zero'] },
+            { key: 'Agencia', messages: ['Agência deve ser maior que zero'] },
+            { key: 'Usuario', messages: ['Usuário é obrigatório'] },
+            { key: 'TipoConta', messages: ['Tipo da conta deve ser maior que zero'] },
+            { key: 'CodigoBanco', messages: ['Código do banco deve ser maior que zero'] },
+            { key: 'DigitoConta', messages: ['Dígito da conta é obrigatório'] },
+            { key: 'NumeroConta', messages: ['Número da conta deve ser maior que zero'] },
+            { key: 'DigitoAgencia', messages: ['Dígito da agência é obrigatório'] },
+            { key: 'NumeroBeneficio', messages: ['Número do benefício deve ser maior que zero'] }
+          ])
 
-        expect(response.body.success).to.eq(false)
-      })
+          expect(response.body.success).to.eq(false)
+        })
     })
-
   })
-
-  function executarRequest(body, failOnStatusCode = false) {
-
-  return cy.requestGlobal(
-    'POST',
-    Cypress.env('url').ceat.projetoContaCorrente360,
-    tedAutomaticoRoutes.cadastrar,
-    {
-      body,
-      failOnStatusCode,
-      headers: {
-        'x-api-documento': Cypress.env('cpfTedAutomatico')
-      },
-      auth: {
-        bearer: Cypress.env('authTokenCeat')
-      }
-    }
-  )
-}
-
 })

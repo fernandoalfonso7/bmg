@@ -8,6 +8,26 @@ import { favorecidosCadastroData as data }
 
 describe('CEAT - Conta Corrente 360', () => {
 
+  const documento = data.documento
+
+  function executarRequest(route, body, failOnStatusCode = false) {
+    return cy.requestGlobal(
+      'POST',
+      Cypress.env('url').ceat.projetoContaCorrente360,
+      route,
+      {
+        body,
+        failOnStatusCode,
+        headers: {
+          'x-api-documento': documento
+        },
+        auth: {
+          bearer: Cypress.env('authTokenCeat')
+        }
+      }
+    )
+  }
+
   context('Grupo: favorecidos', () => {
 
     before(() => {
@@ -18,11 +38,13 @@ describe('CEAT - Conta Corrente 360', () => {
       Cypress.env('tipoTeste', 'api')
       Cypress.env('apiProjeto', 'projetoContaCorrente360')
       Cypress.env('apiGrupo', 'favorecidos')
-      Cypress.env('cpfFavorecido', '85233564289')
     })
 
     it('CT001 - cadastro com sucesso - retorna 200',
-      { jiraKey: 'SOCT-4161', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos', '@smoke'] },
+      {
+        jiraKey: 'SOCT-4161',
+        tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos', '@smoke']
+      },
       () => {
 
         const params = data.cadastroSucesso
@@ -35,27 +57,29 @@ describe('CEAT - Conta Corrente 360', () => {
         cy.ajustarPayloadCadastroFavorecido(params)
           .then((bodyAjustado) => {
 
+            executarRequest(route, bodyAjustado)
+              .then((response) => {
 
-        executarRequest(route, bodyAjustado).then((response) => {
+                cy.validarStatusCode(response, 200)
 
-              cy.validarStatusCode(response, 200)
+                cy.validarSchemaResposta(
+                  'projetoContaCorrente360/favorecidos/postFavorecidos200.json',
+                  response.body
+                )
 
-              cy.validarSchemaResposta(
-                'projetoContaCorrente360/favorecidos/postFavorecidos200.json',
-                response.body
-              )
-
-              expect(response.body.success).to.eq(true)
-              expect(response.body.data).to.eq("Created")
-
-            })
+                expect(response.body.success).to.eq(true)
+                expect(response.body.data).to.eq('Created')
+              })
           })
       }
     )
 
-
     it('CT002 - agencia inválida - retorna 422',
-      { jiraKey: 'SOCT-4162', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
+      {
+        jiraKey: 'SOCT-4162',
+        tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos']
+      },
+      () => {
 
         const params = data.agenciaInvalida
 
@@ -63,28 +87,32 @@ describe('CEAT - Conta Corrente 360', () => {
           .replace('{agencia}', params.path.agencia)
           .replace('{conta}', params.path.conta)
 
-          executarRequest(route, params.body, false).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
-          cy.validarStatusCode(response, 422)
+            cy.validarStatusCode(response, 422)
 
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/postFavorecidos422.json',
-            response.body
-          )
+            cy.validarSchemaResposta(
+              'projetoContaCorrente360/favorecidos/postFavorecidos422.json',
+              response.body
+            )
 
-          cy.validarErro422Padrao(response, [
-            {
-              key: 'erro',
-              messages: ['A agência e conta informadas não existe.']
-            }
-          ])
-
-        })
+            cy.validarErro422Padrao(response, [
+              {
+                key: 'erro',
+                messages: ['A agência e conta informadas não existe.']
+              }
+            ])
+          })
       }
     )
 
     it('CT003 - conta inválida - retorna 422',
-      { jiraKey: 'SOCT-4163', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
+      {
+        jiraKey: 'SOCT-4163',
+        tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos']
+      },
+      () => {
 
         const params = data.contaInvalida
 
@@ -92,28 +120,32 @@ describe('CEAT - Conta Corrente 360', () => {
           .replace('{agencia}', params.path.agencia)
           .replace('{conta}', params.path.conta)
 
-executarRequest(route, params.body, false).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
-          cy.validarStatusCode(response, 422)
+            cy.validarStatusCode(response, 422)
 
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/postFavorecidos422.json',
-            response.body
-          )
+            cy.validarSchemaResposta(
+              'projetoContaCorrente360/favorecidos/postFavorecidos422.json',
+              response.body
+            )
 
-          cy.validarErro422Padrao(response, [
-            {
-              key: 'erro',
-              messages: ['A agência e conta informadas não existe.']
-            }
-          ])
-
-        })
+            cy.validarErro422Padrao(response, [
+              {
+                key: 'erro',
+                messages: ['A agência e conta informadas não existe.']
+              }
+            ])
+          })
       }
     )
 
     it('CT004 - payload vazio - retorna 400',
-      { jiraKey: 'SOCT-4164', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
+      {
+        jiraKey: 'SOCT-4164',
+        tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos']
+      },
+      () => {
 
         const params = data.payloadVazio
 
@@ -121,23 +153,27 @@ executarRequest(route, params.body, false).then((response) => {
           .replace('{agencia}', params.path.agencia)
           .replace('{conta}', params.path.conta)
 
-        executarRequest(route, params.body, false).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
-          cy.validarStatusCode(response, 400)
+            cy.validarStatusCode(response, 400)
 
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/postFavorecidos400.json',
-            response.body
-          )
+            cy.validarSchemaResposta(
+              'projetoContaCorrente360/favorecidos/postFavorecidos400.json',
+              response.body
+            )
 
-          cy.validarErro400Padrao(response)
-
-        })
+            cy.validarErro400Padrao(response)
+          })
       }
     )
 
     it('CT005 - cpf inválido - retorna 400',
-      { jiraKey: 'SOCT-4165', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
+      {
+        jiraKey: 'SOCT-4165',
+        tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos']
+      },
+      () => {
 
         const params = data.cpfInvalido
 
@@ -145,23 +181,27 @@ executarRequest(route, params.body, false).then((response) => {
           .replace('{agencia}', params.path.agencia)
           .replace('{conta}', params.path.conta)
 
-          executarRequest(route, params.body, false).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
-          cy.validarStatusCode(response, 400)
+            cy.validarStatusCode(response, 400)
 
-          cy.validarErro400Padrao(response, [
-            {
-              key: 'inscricao',
-              messages: ['Informe um CPF/CNPJ válido.']
-            }
-          ])
-
-        })
+            cy.validarErro400Padrao(response, [
+              {
+                key: 'inscricao',
+                messages: ['Informe um CPF/CNPJ válido.']
+              }
+            ])
+          })
       }
     )
 
     it('CT006 - cadastro duplicado - retorna 422',
-      { jiraKey: 'SOCT-4166', tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos'] }, () => {
+      {
+        jiraKey: 'SOCT-4166',
+        tags: ['@api', '@ceat', '@contaCorrente360', '@favorecidos']
+      },
+      () => {
 
         const params = data.cadastroDuplicado
 
@@ -169,45 +209,24 @@ executarRequest(route, params.body, false).then((response) => {
           .replace('{agencia}', params.path.agencia)
           .replace('{conta}', params.path.conta)
 
-          executarRequest(route, params.body, false).then((response) => {
+        executarRequest(route, params.body, false)
+          .then((response) => {
 
-          cy.validarStatusCode(response, 422)
+            cy.validarStatusCode(response, 422)
 
-          cy.validarSchemaResposta(
-            'projetoContaCorrente360/favorecidos/postFavorecidos422.json',
-            response.body
-          )
+            cy.validarSchemaResposta(
+              'projetoContaCorrente360/favorecidos/postFavorecidos422.json',
+              response.body
+            )
 
-          cy.validarErro422Padrao(response, [
-            {
-              key: 'erro',
-              messages: ['Todas as contas correntes informadas já encontram-se cadastradas.']
-            }
-          ])
-
-        })
+            cy.validarErro422Padrao(response, [
+              {
+                key: 'erro',
+                messages: ['Todas as contas correntes informadas já encontram-se cadastradas.']
+              }
+            ])
+          })
       }
     )
-
   })
-
-    function executarRequest(route, body, failOnStatusCode = false) {
-
-      return cy.requestGlobal(
-        'POST',
-        Cypress.env('url').ceat.projetoContaCorrente360,
-        route,
-        {
-          body,
-          failOnStatusCode,
-          headers: {
-            'x-api-documento': Cypress.env('cpfFavorecido')
-          },
-          auth: {
-            bearer: Cypress.env('authTokenCeat')
-          }
-        }
-      )
-    }
-
 })

@@ -1,4 +1,7 @@
+const X_API_DOCUMENTO = '10140265635'
+
 export const atualizarTedAutomaticoData = {
+  documento: X_API_DOCUMENTO,
 
   // ✅ CT001 - Atualização válida
   atualizacaoValida: {
@@ -15,12 +18,12 @@ export const atualizarTedAutomaticoData = {
     }
   },
 
-  // ✅ CT002 - Payload vazio (validação completa de campos obrigatórios)
+  // ✅ CT002 - Payload vazio
   payloadVazio: {
     body: {}
   },
 
-  // ✅ CT003 - Benefício inexistente (regra de negócio)
+  // ✅ CT003 - Benefício inexistente
   beneficioInexistente: {
     body: {
       numeroBeneficio: 9,
@@ -34,5 +37,4 @@ export const atualizarTedAutomaticoData = {
       origem: 1
     }
   }
-
 }

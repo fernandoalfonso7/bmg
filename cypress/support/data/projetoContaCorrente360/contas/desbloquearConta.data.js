@@ -1,8 +1,8 @@
-const cpfPadrao = '85233564289'
+const X_API_DOCUMENTO = '10140265635'
 
 export const contasDesbloqueioData = {
 
-  documento: cpfPadrao,
+  documento: X_API_DOCUMENTO,
 
   desbloqueioSucesso: {
     body: {
