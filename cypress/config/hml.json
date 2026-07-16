@@ -6,7 +6,8 @@
       "ceatApi": "https://ceat-pacote-beneficios-tarifas-bff-hml.cloudbmg.app.br",
 
       "ceat": {
-        "projetoContaCorrente360": "https://ceat-conta-corrente-360-bff-hml.cloudbmg.app.br"
+        "projetoContaCorrente360": "https://ceat-conta-corrente-360-bff-hml.cloudbmg.app.br",
+        "projetoVisao360": "https://ceat-visao-360-bff-hml.cloudbmg.app.br"
       }
     },
 
@@ -33,6 +34,15 @@
         {
           "name": "hml",
           "url": "https://ceat-conta-corrente-360-bff-hml.cloudbmg.app.br"
+        }
+      ]
+    },
+    "projetoVisao360": {
+      "baseUrl": "https://ceat-visao-360-bff-hml.cloudbmg.app.br",
+      "servers": [
+        {
+          "name": "hml",
+          "url": "https://ceat-visao-360-bff-hml.cloudbmg.app.br"
         }
       ]
     }
