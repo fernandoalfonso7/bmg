@@ -9,7 +9,7 @@ describe('CEAT - Visao 360', () => {
   function executarRequest(cpf, failOnStatusCode = false) {
     return cy.requestGlobal(
       'GET',
-      'https://ceat-visao-360-bff-hml.cloudbmg.app.br',
+      Cypress.env('url').ceat.projetoVisao360,
       sessaoRoutes.consultarStatusSessao,
       {
         failOnStatusCode,

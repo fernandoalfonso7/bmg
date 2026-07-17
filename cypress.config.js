@@ -127,6 +127,7 @@ module.exports = defineConfig({
 
   e2e: {
     async setupNodeEvents(on, config) {
+      
 
       // ✅ CORE: aplica config por ambiente
       await applyConfigurationByFile(config);
