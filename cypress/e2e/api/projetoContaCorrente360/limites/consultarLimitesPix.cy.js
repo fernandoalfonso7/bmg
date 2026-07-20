@@ -1,7 +1,7 @@
 ﻿// @testExecutionKey=SOCT-3619
 
 import { limitesRoutes }
-  from '../../../../routes/projetoContaCorrente360/limitesPix.routes'
+  from '../../../../routes/projetoContaCorrente360/limites.routes'
 
 import { limitesPixParams }
   from '../../../../support/data/projetoContaCorrente360/limites/limitesPix.data'
@@ -32,7 +32,7 @@ describe('CEAT - Conta Corrente 360', () => {
         cy.requestGlobal(
           'GET',
           Cypress.env('url').ceat.projetoContaCorrente360,
-          limitesPix.consultarLimitesPix,
+          limitesRoutes.consultarLimitesPix,
           {
             qs: {
               'tipo-pagamento': params.tipoPagamento,

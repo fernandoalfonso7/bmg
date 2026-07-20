@@ -19,7 +19,9 @@ import './validators/projetoContaCorrente360/favorecidos/garantirFavorecidoParaA
 import './validators/projetoContaCorrente360/tedAutomatico/garantirTedAutomaticoExistente'
 import './validators/projetoContaCorrente360/tedAutomatico/garantirTedAutomaticoInexistente'
 import './validators/projetoContaCorrente360/limites/validarLimites.commands'
+import './validators/projetoContaCorrente360/limites/validarLimiteOperacionalItem.commands'
 import './validators/projetoVisao360/mandala/validarMandala.commands'
+import './validators/projetoVisao360/biometria-digital/validarBiometriaDigital.commands'
 import './validators/projetoVisao360/sessao/validarSessao.commands'
 
 // Registra o plugin de filtragem de testes por tags (@cypress/grep)

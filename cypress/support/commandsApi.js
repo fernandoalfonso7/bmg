@@ -1,3 +1,4 @@
+
 const { expect } = require("chai").use(require('chai-json-schema'));
 
 /**
@@ -254,4 +255,32 @@ Cypress.Commands.add('gerarUUID', () => {
 
   return cy.wrap(uuid, { log: false })
 })
+
+// Autentica um CPF na API de autenticação do projeto Conta Corrente 360 e retorna a resposta da requisição.
+import { biometriaDigitalRoutes }
+  from '../routes/projetoVisao360/biometria-digital.routes'
+
+import { validarBiometriaDigitalParams }
+  from './data/projetoVisao360/biometria-digital/validarBiometriaDigital.data'
+
+Cypress.Commands.add(
+  'autenticarCpf',
+  () => {
+
+    const payload = validarBiometriaDigitalParams.cenarioValido
+
+    return cy.requestGlobal(
+      'POST',
+      Cypress.env('url').ceat.projetoVisao360,
+      biometriaDigitalRoutes.validarBiometriaDigital,
+      {
+        body: payload,
+        auth: {
+          bearer: Cypress.env('authTokenCeat')
+        }
+      }
+    )
+  }
+)
+
 

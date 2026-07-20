@@ -1,3 +1,5 @@
+// @testExecutionKey=SOCT-4944
+
 import { mandalaRoutes }
   from '../../../../routes/projetoVisao360/mandala.routes'
 
@@ -35,7 +37,7 @@ describe('CEAT - Visao 360', () => {
 
     it('CT01 - Consultar visao do cliente com CPF/CNPJ valido - Funcionario - retorna 200',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4818',
         tags: ['@api', '@ceat', '@visao360', '@mandala', '@smoke', '@e2e']
       },
       () => {
@@ -63,7 +65,7 @@ describe('CEAT - Visao 360', () => {
 
     it('CT02 - Consultar visao do cliente com CPF/CNPJ valido - Não Funcionario - retorna 200',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4819',
         tags: ['@api', '@ceat', '@visao360', '@mandala', '@smoke', '@e2e']
       },
       () => {
@@ -91,7 +93,7 @@ describe('CEAT - Visao 360', () => {
 
         it('CT03 - Consultar visao do cliente com CPF/CNPJ inexistente - retorna 204',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4820',
         tags: ['@api', '@ceat', '@visao360', '@mandala', '@e2e']
       },
       () => {
@@ -112,39 +114,9 @@ describe('CEAT - Visao 360', () => {
       }
     )
 
-    it('CT04 - Consultar visao do cliente sem CPF/CNPJ - retorna 400',
+        it('CT05 - Consultar visao do cliente com CPF/CNPJ inválido - retorna 422',
       {
-        jiraKey: 'SOCT-XXXX',
-        tags: ['@api', '@ceat', '@visao360', '@mandala', '@e2e']
-      },
-      () => {
-
-        const params = visaoClienteParams.cenarioSemCpfCnpj
-
-        executarRequest(params.cpfCnpj)
-          .then((response) => {
-
-            cy.validarStatusCode(response, 400)
-
-            cy.validarSchemaResposta(
-              'projetoVisao360/mandala/getVisaoCliente400.json',
-              response.body
-            )
-
-            // Ajustar key e mensagem conforme o retorno real da API.
-            cy.validarErro400Padrao(response, [
-              {
-                key: 'cpfCnpj',
-                messages: ['The cpfCnpj field is required.']
-              }
-            ])
-          })
-      }
-    )
-
-    it('CT05 - Consultar visao do cliente com CPF/CNPJ inválido - retorna 422',
-      {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4821',
         tags: ['@api', '@ceat', '@visao360', '@mandala', '@e2e']
       },
       () => {
@@ -196,6 +168,35 @@ describe('CEAT - Visao 360', () => {
       }
     )
 
+    it('CT04 - Consultar visao do cliente sem CPF/CNPJ - retorna 400',
+      {
+        jiraKey: 'SOCT-4822',
+        tags: ['@api', '@ceat', '@visao360', '@mandala', '@e2e']
+      },
+      () => {
+
+        const params = visaoClienteParams.cenarioSemCpfCnpj
+
+        executarRequest(params.cpfCnpj)
+          .then((response) => {
+
+            cy.validarStatusCode(response, 400)
+
+            cy.validarSchemaResposta(
+              'projetoVisao360/mandala/getVisaoCliente400.json',
+              response.body
+            )
+
+            // Ajustar key e mensagem conforme o retorno real da API.
+            cy.validarErro400Padrao(response, [
+              {
+                key: 'cpfCnpj',
+                messages: ['The cpfCnpj field is required.']
+              }
+            ])
+          })
+      }
+    )
 
   })
 })

@@ -1,3 +1,5 @@
+// @testExecutionKey=SOCT-4944
+
 import { sessaoRoutes }
   from '../../../../routes/projetoVisao360/sessao.routes'
 
@@ -35,7 +37,7 @@ describe('CEAT - Visao 360', () => {
 
     it('CT01 - Consultar status da sessao com CPF valido - retorna 200',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4945',
         tags: ['@api', '@ceat', '@visao360', '@sessao', '@smoke', '@e2e']
       },
       () => {
@@ -59,7 +61,7 @@ describe('CEAT - Visao 360', () => {
 
     it('CT02 - Consultar status da sessao com CPF invalido - retorna 400',
       {
-        jiraKey: 'SOCT-XXXX',
+        jiraKey: 'SOCT-4946',
         tags: ['@api', '@ceat', '@visao360', '@sessao', '@e2e']
       },
       () => {
