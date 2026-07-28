@@ -29,6 +29,7 @@ describe('CEAT - Conta Corrente 360', () => {
 
     before(() => {
       cy.gerarTokenCeat()
+      cy.autenticarCpf()
     })
 
     beforeEach(() => {

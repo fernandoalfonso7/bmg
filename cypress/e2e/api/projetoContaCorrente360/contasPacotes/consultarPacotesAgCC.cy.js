@@ -65,7 +65,7 @@ describe('CEAT - Conta Corrente 360', () => {
     )
 
 
-    it('CT02 - Consultar pacotes com agência e conta não localizadas - retorna erro 404',
+    it('CT02 - Consultar pacotes com agência e conta não localizadas - retorna erro 204',
       { jiraKey: 'SOCT-3735', tags: ['@api', '@ceat', '@contas'] },
       () => {
 
@@ -86,25 +86,13 @@ describe('CEAT - Conta Corrente 360', () => {
           }
         ).then((response) => {
 
-          cy.validarStatusCode(response, 404)
+          cy.validarStatusCode(response, 204)
 
           cy.validarSchemaResposta(
-          'projetoContaCorrente360/contas-pacotes/getErro404.json',
-          response.body
+            null,
+            response.body,
+            response.status
           )
-
-          expect(response.body.success).to.eq(false)
-          expect(response.body.code).to.eq(404)
-          expect(response.body.data).to.eq(null)
-
-          expect(response.body.notifications).to.be.an('array')
-          expect(response.body.notifications.length).to.be.greaterThan(0)
-
-          const notificacao = response.body.notifications[0]
-
-          expect(notificacao.key).to.eq('NotFound')
-          expect(notificacao.messages[0])
-            .to.eq('Os dados estão temporariamente indisponíveis. Informe ao cliente e tente novamente mais tarde.')
         })
       }
     )

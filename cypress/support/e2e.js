@@ -23,6 +23,7 @@ import './validators/projetoContaCorrente360/limites/validarLimiteOperacionalIte
 import './validators/projetoVisao360/mandala/validarMandala.commands'
 import './validators/projetoVisao360/biometria-digital/validarBiometriaDigital.commands'
 import './validators/projetoVisao360/sessao/validarSessao.commands'
+import './validators/projetoVisao360/questionario/validarQuestionario.commands'
 
 // Registra o plugin de filtragem de testes por tags (@cypress/grep)
 const { register: registerCypressGrep } = require('@cypress/grep')

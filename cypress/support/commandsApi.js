@@ -280,6 +280,9 @@ Cypress.Commands.add(
         }
       }
     )
+
+    cy.log(`✅ CPF ${payload.cpf} autenticado com sucesso`)
+
   }
 )
 
