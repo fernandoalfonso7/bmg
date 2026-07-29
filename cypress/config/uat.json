@@ -6,7 +6,7 @@
       "ceatApi": "https://ceat-pacote-beneficios-tarifas-bff-uat.cloudbmg.app.br",
 
       "ceat": {
-        "projetoContaCorrente360": "https://ceat-conta-corrente-360-bff-uat.cloudbmg.app.br"
+        "ceat-conta-corrente-360-bff": "https://ceat-conta-corrente-360-bff-uat.cloudbmg.app.br"
       }
     },
 

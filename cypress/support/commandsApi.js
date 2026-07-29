@@ -258,10 +258,10 @@ Cypress.Commands.add('gerarUUID', () => {
 
 // Autentica um CPF na API de autenticação do projeto Conta Corrente 360 e retorna a resposta da requisição.
 import { biometriaDigitalRoutes }
-  from '../routes/projetoVisao360/biometria-digital.routes'
+  from '../routes/ceat-visao-360-bff/biometria-digital.routes'
 
 import { validarBiometriaDigitalParams }
-  from './data/projetoVisao360/biometria-digital/validarBiometriaDigital.data'
+  from './data/ceat-visao-360-bff/biometria-digital/validarBiometriaDigital.data'
 
 Cypress.Commands.add(
   'autenticarCpf',
@@ -271,7 +271,7 @@ Cypress.Commands.add(
 
     return cy.requestGlobal(
       'POST',
-      Cypress.env('url').ceat.projetoVisao360,
+      Cypress.env('url').ceat['ceat-visao-360-bff'],
       biometriaDigitalRoutes.validarBiometriaDigital,
       {
         body: payload,

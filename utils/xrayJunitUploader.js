@@ -9,14 +9,30 @@ async function xrayJunitUploader(spec, results, env) {
     const source = fs.readFileSync(specPath, 'utf8')
     console.log('xrayJunitUploader chamado para o spec:', spec.relative);
 
-    // Extrai o valor da execution key procurando por @testExecutionKey=ABCD-1234 no arquivo de teste
+    // Procura primeiro a TEST_EXECUTION_KEY gerada pela pipeline.
+    // Caso não exista, tenta buscar o comentário do spec para manter compatibilidade local.
     const execMatch = source.match(/@testExecutionKey=([A-Z]+-\d+)/)
-    if (!execMatch) {
-        console.log(`@testExecutionKey nao encontrada em ${spec.relative}. Upload cancelado.`)
+
+    const testExecKey =
+        process.env.TEST_EXECUTION_KEY ||
+        execMatch?.[1]
+
+    if (!testExecKey) {
+        console.log(
+            `Nenhuma TEST_EXECUTION_KEY encontrada para ${spec.relative}. Upload cancelado.`
+        )
         return
     }
-    const testExecKey = execMatch[1]
-    console.log('Chave do Test Execution encontrada:', testExecKey);
+
+    if (process.env.TEST_EXECUTION_KEY) {
+        console.log(
+            `TEST_EXECUTION_KEY recebida da pipeline: ${testExecKey}`
+        )
+    } else {
+        console.log(
+            `TEST_EXECUTION_KEY obtida do spec: ${testExecKey}`
+        )
+    }
 
     // Constroi o caminho do XML
     const suiteFilename = path.basename(spec.relative)
