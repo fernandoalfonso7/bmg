@@ -230,14 +230,17 @@ if (testExecutionKeyEnv) {
 
         // Usar classe para criar ciclo
         const ciclo = new TestExecutionCicloV1Multipart();
-        
+
         const pipelineType = process.env.PIPELINE_TYPE || 'DEV';
-        const dataExecucao = new Date().toLocaleDateString('pt-BR');
+
+        const dataExecucao =
+            new Date().toLocaleDateString('pt-BR');
+
+        const timestamp =
+            new Date().toLocaleString('pt-BR');
 
         const summary =
-        `[CEAT][${pipelineType}][${ambiente.toUpperCase()}] Smoke Test - ${dataExecucao}`;        const timestamp = new Date().toLocaleString('pt-BR');
-        const pipelineType = process.env.PIPELINE_TYPE || 'DEV';
-        const timestamp = new Date().toLocaleString('pt-BR');
+            `[CEAT][${pipelineType}][${ambiente.toUpperCase()}] Smoke Test - ${dataExecucao}`;
 
         const description = `
         Execução Automatizada de Testes Smoke CEAT
@@ -258,9 +261,12 @@ if (testExecutionKeyEnv) {
         • Resultados enviados ao Xray
         • Evidências anexadas automaticamente
         `.trim();
-        
-        // Criar ciclo (sem testes ainda, só para obter KEY)
-        const testExecutionKey = await ciclo.criarTestExecution(summary, description);
+
+        const testExecutionKey =
+            await ciclo.criarTestExecution(
+                summary,
+                description
+            );
         
         if (!testExecutionKey) {
             throw new Error('Falha ao criar Test Execution');
@@ -305,7 +311,9 @@ if (testExecutionKeyEnv) {
         console.log(`${'='.repeat(60)}`);
         console.log(`✅ Smoke executado!`);
         console.log(`🎫 Ciclo: ${testExecutionKey}`);
-        console.log(`📊 Verifique os resultados em: https://xray.cloud.getxray.app/browse/${testExecutionKey}`);
+        console.log(
+            `📊 Verifique os resultados em: https://xray.cloud.getxray.app/browse/${testExecutionKey}`
+        );
         console.log(`${'='.repeat(60)}\n`);
 
     } catch (err) {
