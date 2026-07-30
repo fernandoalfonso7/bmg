@@ -28,5 +28,8 @@
     "cypress-mochawesome-reporter": "^4.0.2",
     "cypress-plugin-api": "^2.11.2",
     "cypress-xpath": "^2.0.1"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2"
   }
 }
