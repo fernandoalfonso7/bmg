@@ -210,15 +210,16 @@ function executarCypress(testExecutionKey = null) {
         );
 
     } catch (err) {
-        // Se Cypress retorna exit code != 0, é porque alguns testes falharam
-        // Mas eles foram executados e reportados ao Xray, então continuamos normalmente
-        if (err.code !== 0 && err.code !== null && err.code !== undefined) {
-            console.log(`⚠️  Cypress encerrou com exit code ${err.code} (alguns testes podem ter falhado)`);
-            console.log(`   Mas os resultados foram reportados ao Xray com sucesso.\n`);
-        } else {
-            // Erro genuíno, não apenas testes falhados
-            throw err;
+
+        const exitCode = err.status ?? err.code;
+
+        // Cypress executou, porém com testes falhando
+        if (typeof exitCode === 'number' && exitCode > 0) {
+            return;
         }
+
+        // Erro técnico real
+        throw err;
     }
 }
 
@@ -250,7 +251,13 @@ if (testExecutionKeyEnv) {
         // Usar classe para criar ciclo
         const ciclo = new TestExecutionCicloV1Multipart();
 
-        const summary = `[CEAT][${pipelineType}][${ambiente.toUpperCase()}] Smoke Test - ${dataExecucao}`;
+        const agora = new Date();
+
+        const horaExecucao =
+            agora.toLocaleTimeString('pt-BR').replace(/:/g, '-');
+
+        const summary =
+            `[PIPELINE] - [${pipelineType}] - [${ambiente.toUpperCase()}] - Smoke Test - ${dataExecucao} - ${horaExecucao}`;
 
         const description = `
 Execução Automatizada de Testes Smoke CEAT

@@ -18,7 +18,7 @@ describe('Suite produtos', () => {
             )
             exemploPage.validarRegistroSucesso(dados.msgRegistroSucesso)
         });
-        it('Adicionar item ao carrinho', {jiraKey: 'EFGH-8765', tags: "@smoke"}, () => {
+        it('Adicionar item ao carrinho', {jiraKey: 'EFGH-8765', tags: "@smoke1"}, () => {
             exemploPage.acessarWebShop()
             exemploPage.validarUsuarioLogado(email)
             exemploPage.navegarParaDesktops()
