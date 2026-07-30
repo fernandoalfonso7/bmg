@@ -61,7 +61,7 @@ class TestExecutionCicloV1Multipart {
     async criarTestExecution(
         summary,
         description = '',
-        projectKey = process.env.XRAY_PROJECT_KEY
+        projectKey = process.env.XRAY_PROJECT_KEY || 'SOCT'
     ) {
 
         try {
@@ -71,10 +71,12 @@ class TestExecutionCicloV1Multipart {
             }
 
             console.log('📝 Criando Test Execution...');
+            console.log(`📁 Projeto utilizado: ${projectKey}`);
+            console.log(`🧪 Seed Test utilizado: ${seedTestKey}`);
 
             const seedTestKey =
                 process.env.XRAY_SEED_TEST_KEY ||
-                'SOCT-99999';
+                'SOCT-5118';
 
             console.log(
                 `🧪 Seed Test utilizado: ${seedTestKey}`
