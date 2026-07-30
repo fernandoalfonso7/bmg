@@ -200,11 +200,14 @@ function executarCypress(testExecutionKey = null) {
             console.log(`[DEBUG] Variáveis de ambiente:`, Object.keys(env).filter(k => k.includes('AMBIENTE') || k.includes('TEST_EXECUTION_KEY') || k.includes('GREP')));
         }
 
-        execSync(`npx cypress run --spec "${smokeSpecs}" --env grepTags=@smoke`, {
-            stdio: 'inherit',
-            cwd: projectRoot,
-            env: env
-        });
+        execSync(
+        `npx cypress run --spec "${smokeSpecs}" --env grepTags=@smoke,SEND_RESULTS=true,configFile=${ambiente}`,
+            {
+                stdio: 'inherit',
+                cwd: projectRoot,
+                env: env
+            }
+        );
 
     } catch (err) {
         // Se Cypress retorna exit code != 0, é porque alguns testes falharam
