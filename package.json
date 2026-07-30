@@ -8,8 +8,10 @@
   "type": "commonjs",
   "scripts": {
     "cy:run": "cypress run --env grepTags=@smoke,configFile=hml,SEND_RESULTS=true",
-    "cy:run:hml": "cross-env SEND_RESULTS=true LOCAL_DEV=false node utils/cicloSmoke.js $(BMGAppName) hml --create-new",
-    "cy:run:uat": "cross-env SEND_RESULTS=true LOCAL_DEV=false node utils/cicloSmoke.js $(BMGAppName) uat --create-new",
+    "cy:run:hml": "cross-env PIPELINE_TYPE=QA SEND_RESULTS=true LOCAL_DEV=false node utils/cicloSmoke.js all hml --create-new",
+    "cy:run:uat": "cross-env PIPELINE_TYPE=QA SEND_RESULTS=true LOCAL_DEV=false node utils/cicloSmoke.js all uat --create-new",
+    "cy:run:dev:hml": "cross-env PIPELINE_TYPE=DEV SEND_RESULTS=true LOCAL_DEV=false node utils/cicloSmoke.js $(BMGAppName) hml --create-new",
+    "cy:run:dev:uat": "cross-env PIPELINE_TYPE=DEV SEND_RESULTS=true LOCAL_DEV=false node utils/cicloSmoke.js $(BMGAppName) uat --create-new",
     "prepare:env": "node -e \"const fs = require('fs'); const file = JSON.parse(fs.readFileSync('azure-secrets.json')); const finalContent = file.env ? file.env : file; fs.writeFileSync('cypress.env.json', JSON.stringify(finalContent, null, 2));\"",
     "open": "cypress open"
   },

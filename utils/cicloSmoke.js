@@ -49,12 +49,51 @@ if (!apiName) {
 }
 
 // ========== VALIDAR API ==========
-const apiPath = path.join(projectRoot, 'cypress', 'e2e', 'api', apiName);
-if (!fs.existsSync(apiPath)) {
-    console.error(`\n❌ ERRO: API não encontrada: ${apiName}`);
-    console.error(`Caminho esperado: ${apiPath}\n`);
-    process.exit(1);
+let apiPath;
+
+if (apiName === 'all') {
+
+    // PIPELINE QA
+    // Executa todos os testes @smoke encontrados em api e web
+    apiPath = path.join(
+        projectRoot,
+        'cypress',
+        'e2e'
+    );
+
+} else {
+
+    // PIPELINE DEV
+    // Executa apenas os testes da aplicação informada
+    const apiFolder = path.join(
+        projectRoot,
+        'cypress',
+        'e2e',
+        'api',
+        apiName
+    );
+
+    const webFolder = path.join(
+        projectRoot,
+        'cypress',
+        'e2e',
+        'web',
+        apiName
+    );
+
+    if (fs.existsSync(apiFolder)) {
+        apiPath = apiFolder;
+    } else if (fs.existsSync(webFolder)) {
+        apiPath = webFolder;
+    } else {
+        console.error(`\n❌ Aplicação não encontrada: ${apiName}`);
+        console.error(`API esperada : ${apiFolder}`);
+        console.error(`WEB esperada : ${webFolder}\n`);
+        process.exit(1);
+    }
 }
+
+console.log(`\n📁 Caminho analisado: ${apiPath}\n`);
 
 console.log(`\n${'='.repeat(60)}`);
 console.log(`🚀 SMOKE AUTOMÁTICO`);
