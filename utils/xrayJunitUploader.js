@@ -1,186 +1,107 @@
-const axios = require('axios');
+const fs = require('fs')
+const path = require('path')
+const axios = require('axios')
 const https = require('https');
-const path = require('path');
-const FormData = require('form-data');
-const fs = require('fs');
-const { Buffer } = require('buffer');
-require('dotenv').config();
 
-class TestExecutionCicloV1Multipart {
+async function xrayJunitUploader(spec, results, env) {
+    // Define caminhos do spec
+    const specPath = spec.absolute
+    const source = fs.readFileSync(specPath, 'utf8')
+    console.log('xrayJunitUploader chamado para o spec:', spec.relative);
 
-    constructor() {
+    // Procura primeiro a TEST_EXECUTION_KEY gerada pela pipeline.
+    // Caso não exista, tenta buscar o comentário do spec para manter compatibilidade local.
+    const execMatch = source.match(/@testExecutionKey=([A-Z]+-\d+)/)
 
-        // Reaproveitando exatamente as mesmas credenciais
-        // já utilizadas pelo xrayJunitUploader
+    const testExecKey =
+        process.env.TEST_EXECUTION_KEY ||
+        execMatch?.[1]
 
-        this.baseURL = 'https://xray.cloud.getxray.app';
+    if (!testExecKey) {
+        console.log(
+            `Nenhuma TEST_EXECUTION_KEY encontrada para ${spec.relative}. Upload cancelado.`
+        )
+        return
+    }
 
-        this.usuario = 'E4E8E6705A3F4D6DA7CAEB2051F6F375';
+    if (process.env.TEST_EXECUTION_KEY) {
+        console.log(
+            `TEST_EXECUTION_KEY recebida da pipeline: ${testExecKey}`
+        )
+    } else {
+        console.log(
+            `TEST_EXECUTION_KEY obtida do spec: ${testExecKey}`
+        )
+    }
 
-        this.senha = 'dd36859bb25e9f45fe8beb24f2946f64c56b9076ec8f687428427ef7b071cc28';
+    // Constroi o caminho do XML
+    const suiteFilename = path.basename(spec.relative)
+    const xmlFilename = `${suiteFilename}-results.xml`
+    const xmlPath = path.resolve('cypress/reports', xmlFilename)
+    if (!fs.existsSync(xmlPath)) {
+        console.log(`Report nao encontrado em ${xmlPath}. Cancelando envio para chave ${testExecKey}`)
+        return
+    }
+    console.log('Arquivo XML encontrado no caminho:', xmlPath);
 
-        this.token = null;
+    // Pega credenciais de autenticacao
+    const clientId = 'E4E8E6705A3F4D6DA7CAEB2051F6F375'
+    const clientSecret = 'dd36859bb25e9f45fe8beb24f2946f64c56b9076ec8f687428427ef7b071cc28'
+    if (!clientId || !clientSecret) {
+        console.log ('Credenciais nao encontradas.')
+        return
+    }
 
-        this.agent = new https.Agent({
-            rejectUnauthorized: false
+    // Faz a autenticacao com o Xray e pega o Bearer Token
+    console.log('Credenciais encontradas. Autenticando...');
+    let token
+    try {
+        const response = await axios.post(
+            'https://xray.cloud.getxray.app/api/v1/authenticate',
+            {
+              client_id: clientId,
+              client_secret: clientSecret,
+            },
+            {
+              httpsAgent: new https.Agent({ rejectUnauthorized: false }),
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              timeout: 20000,
+            }
+        );
+        token = response.data.replace(/"/g, '');
+        console.log('Atenticado com sucesso');
+    } catch (err) {
+        console.log('Falha na autenticacao com o Xray:', err.response?.data || err.message)
+        return
+    }
+
+    // Prepara o arquivo e faz o envio
+    const xmlContent = fs.readFileSync(xmlPath, 'utf8');
+    if (!xmlContent.trim()) {
+        console.log('O arquivo XML está vazio. Cancelando envio.');
+        return;
+    }
+    console.log('XML pronto para envio. Tamanho:', xmlContent.length);
+
+    // Define a URL para o envio com base na ${testExecKey}, e faz o envio do arquvi definido no xmlContent.
+    const url = `https://xray.cloud.getxray.app/api/v1/import/execution/junit?testExecKey=${testExecKey}`
+    console.log('URL definida, fazendo envio: ', url);
+    try {
+        const resp = await axios.post(url, xmlContent, {
+            httpsAgent: new https.Agent({ rejectUnauthorized: false }),
+            headers: {
+                'Content-Type': 'text/xml',
+                Authorization: `Bearer ${token}`,
+            },
+            timeout: 20000,
         });
 
-        if (!this.baseURL || !this.usuario || !this.senha) {
-
-            console.error(
-                '❌ Configuração do Xray inválida.'
-            );
-
-            process.exit(1);
-        }
-    }
-
-    async autenticar() {
-
-        try {
-
-            console.log('🔐 Autenticando no Xray Cloud');
-
-            const url =
-                `${this.baseURL.replace(/\/$/, '')}/api/v1/authenticate`;
-
-            const response = await axios.post(
-                url,
-                {
-                    client_id: this.usuario,
-                    client_secret: this.senha
-                },
-                {
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    httpsAgent: this.agent
-                }
-            );
-
-            this.token = response.data.replace(/"/g, '');
-
-            console.log('✅ Autenticação OK');
-
-            return true;
-
-        } catch (err) {
-
-            console.error(
-                '❌ Erro na autenticação:',
-                err.response?.data || err.message
-            );
-
-            return false;
-        }
-    }
-
-    async criarTestExecution(
-        summary,
-        description = '',
-        projectKey = process.env.XRAY_PROJECT_KEY
-    ) {
-
-        try {
-
-            if (!this.token) {
-                await this.autenticar();
-            }
-
-            console.log(
-                '📝 Criando Test Execution via Xray API V1 (multipart)...'
-            );
-
-            const now = new Date().toISOString();
-
-            const testsArray = [];
-
-            const xrayJson = {
-                tests: testsArray,
-                info: {
-                    summary,
-                    description,
-                    project: projectKey
-                }
-            };
-
-            const issueFields = {
-                fields: {
-                    project: {
-                        key: projectKey
-                    },
-                    issuetype: {
-                        name: 'Test Execution'
-                    },
-                    summary,
-                    description
-                }
-            };
-
-            const form = new FormData();
-
-            form.append(
-                'results',
-                Buffer.from(
-                    JSON.stringify(xrayJson),
-                    'utf8'
-                ),
-                {
-                    filename: 'results.json',
-                    contentType: 'application/json'
-                }
-            );
-
-            form.append(
-                'info',
-                Buffer.from(
-                    JSON.stringify(issueFields),
-                    'utf8'
-                ),
-                {
-                    filename: 'info.json',
-                    contentType: 'application/json'
-                }
-            );
-
-            const url =
-                `${this.baseURL.replace(/\/$/, '')}/api/v1/import/execution/multipart`;
-
-            const response = await axios.post(
-                url,
-                form,
-                {
-                    headers: {
-                        ...form.getHeaders(),
-                        Authorization: `Bearer ${this.token}`
-                    },
-                    httpsAgent: this.agent,
-                    maxContentLength: Infinity,
-                    maxBodyLength: Infinity
-                }
-            );
-
-            const executionKey =
-                response.data?.testExecutionKey ||
-                response.data?.key ||
-                null;
-
-            console.log(
-                `✅ Test Execution criado: ${executionKey}`
-            );
-
-            return executionKey;
-
-        } catch (err) {
-
-            console.error(
-                '❌ Erro ao criar Test Execution:',
-                err.response?.data || err.message
-            );
-
-            return null;
-        }
+        console.log(`Report ${xmlFilename} enviado para ${testExecKey}. Resposta:`, resp.data)
+    } catch (err) {
+        console.log(`Envio de resultado falhou para ${testExecKey}:`, err.response?.data || err.message)
     }
 }
 
-module.exports = TestExecutionCicloV1Multipart;
+module.exports = xrayJunitUploader
