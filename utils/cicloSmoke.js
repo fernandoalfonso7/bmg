@@ -1,5 +1,3 @@
-
-
 /**
  * 🚀 SMOKE AUTOMÁTICO - Cria ciclo novo + Executa @smoke em um comando só
  * 
@@ -28,6 +26,14 @@ const TestExecutionCicloV1Multipart = require('./criarTestExecutionCiclo');
 
 const projectRoot = path.resolve(__dirname, '..');
 
+// ========== AMBIENTES VÁLIDOS ==========
+const AMBIENTES_VALIDOS = ['hml', 'uat'];
+
+// ========== VARIÁVEIS GLOBAIS (DECLARADAS UMA ÚNICA VEZ) ==========
+const pipelineType = process.env.PIPELINE_TYPE || 'DEV';
+const dataExecucao = new Date().toLocaleDateString('pt-BR');
+const timestamp = new Date().toLocaleString('pt-BR');
+
 // ========== DETECTAR ARGUMENTOS ==========
 let apiName = process.argv[2] || process.env.FOLDER;
 let ambiente = (process.argv[3] || process.env.AMBIENTE || 'hml').toLowerCase();
@@ -40,6 +46,14 @@ if (forceNewCycle) {
 const testExecutionKeyEnv = process.env.TEST_EXECUTION_KEY;
 const verbose = process.env.DEBUG_CICLO === 'true' || process.env.VERBOSE === 'true';
 
+// ========== VALIDAR AMBIENTE ==========
+if (!AMBIENTES_VALIDOS.includes(ambiente)) {
+    console.error(`\n❌ ERRO: Ambiente inválido: ${ambiente}`);
+    console.error(`Ambientes válidos: ${AMBIENTES_VALIDOS.join(', ')}`);
+    process.exit(1);
+}
+
+// ========== VALIDAR API ==========
 if (!apiName) {
     console.error(`\n❌ ERRO: Nenhuma API especificada`);
     console.error(`Uso: npm run ciclo:smoke -- [API] [ambiente] [--create-new]`);
@@ -48,38 +62,16 @@ if (!apiName) {
     process.exit(1);
 }
 
-// ========== VALIDAR API ==========
+// ========== DETERMINAR CAMINHO DA API ==========
 let apiPath;
 
 if (apiName === 'all') {
-
-    // PIPELINE QA
-    // Executa todos os testes @smoke encontrados em api e web
-    apiPath = path.join(
-        projectRoot,
-        'cypress',
-        'e2e'
-    );
-
+    // PIPELINE QA - Executa todos os testes @smoke encontrados em api e web
+    apiPath = path.join(projectRoot, 'cypress', 'e2e');
 } else {
-
-    // PIPELINE DEV
-    // Executa apenas os testes da aplicação informada
-    const apiFolder = path.join(
-        projectRoot,
-        'cypress',
-        'e2e',
-        'api',
-        apiName
-    );
-
-    const webFolder = path.join(
-        projectRoot,
-        'cypress',
-        'e2e',
-        'web',
-        apiName
-    );
+    // PIPELINE DEV - Executa apenas os testes da aplicação informada
+    const apiFolder = path.join(projectRoot, 'cypress', 'e2e', 'api', apiName);
+    const webFolder = path.join(projectRoot, 'cypress', 'e2e', 'web', apiName);
 
     if (fs.existsSync(apiFolder)) {
         apiPath = apiFolder;
@@ -94,12 +86,12 @@ if (apiName === 'all') {
 }
 
 console.log(`\n📁 Caminho analisado: ${apiPath}\n`);
-
 console.log(`\n${'='.repeat(60)}`);
 console.log(`🚀 SMOKE AUTOMÁTICO`);
 console.log(`${'='.repeat(60)}`);
 console.log(`📋 API: ${apiName}`);
 console.log(`🌍 Ambiente: ${ambiente.toUpperCase()}`);
+console.log(`📊 Pipeline: ${pipelineType}`);
 
 // Mostrar aviso se variável de ambiente está definida
 if (process.env.TEST_EXECUTION_KEY) {
@@ -128,44 +120,49 @@ function findCypressFiles(dir) {
     return files;
 }
 
+// ========== DETECTAR TESTES COM @SMOKE ==========
+function detectarTestesSmoke(content) {
+    /**
+     * Detecta testes com tag @smoke
+     * Suporta formatos:
+     *   tags: '@smoke'
+     *   tags: "@smoke"
+     *   tags: ['@smoke']
+     *   tags: ["@smoke"]
+     *   tags: ['@smoke', '@other']
+     *   tags: ['@other', '@smoke']
+     */
+    const matches = content.match(/@smoke/g);
+    return matches ? matches.length : 0;
+}
+
 const allFiles = findCypressFiles(apiPath);
 console.log(`✅ Encontrados ${allFiles.length} arquivo(s) de teste\n`);
 
-// Filtrar @smoke - Grep v6 usa "tags:" (pode ser string ou array)
-// IMPORTANTE: Detecta TESTES com @smoke, não arquivos
+// Filtrar e contar testes @smoke
 const smokeTestsInfo = {
     filesWithSmoke: 0,
     totalSmokeCases: 0,
     details: []
 };
 
+const smokeFiles = [];
+
 allFiles.forEach(file => {
-    const content = fs.readFileSync(file, 'utf8');
-    const hasSmoke = content.includes(`tags: '@smoke'`) || 
-                     content.includes(`tags: "@smoke"`) ||
-                     content.includes(`tags: ['@smoke']`) || 
-                     content.includes(`tags: ["@smoke"]`);
-    
-    if (hasSmoke) {
-        // Contar quantos testes (it) realmente têm @smoke
-        const smokeMatches = content.match(/it\([^)]*tags:\s*['"`@[\]'"`]*@smoke[^)]*\)/g) || []; 
-        const smokeCount = smokeMatches.length;
+    try {
+        const content = fs.readFileSync(file, 'utf8');
+        const smokeCount = detectarTestesSmoke(content);
         
         if (smokeCount > 0) {
             smokeTestsInfo.filesWithSmoke++;
             smokeTestsInfo.totalSmokeCases += smokeCount;
             const rel = path.relative(projectRoot, file).replace(/\\/g, '/');
             smokeTestsInfo.details.push({ file: rel, count: smokeCount });
+            smokeFiles.push(file);
         }
+    } catch (err) {
+        console.warn(`⚠️  Erro ao ler arquivo ${file}: ${err.message}`);
     }
-});
-
-const smokeFiles = allFiles.filter(file => {
-    const content = fs.readFileSync(file, 'utf8');
-    return content.includes(`tags: '@smoke'`) || 
-           content.includes(`tags: "@smoke"`) ||
-           content.includes(`tags: ['@smoke']`) || 
-           content.includes(`tags: ["@smoke"]`);
 });
 
 if (smokeFiles.length === 0) {
@@ -181,6 +178,47 @@ smokeTestsInfo.details.forEach(detail => {
 });
 console.log();
 
+// ========== EXECUTAR TESTES ==========
+function executarCypress(testExecutionKey = null) {
+    try {
+        const smokeSpecs = smokeFiles
+            .map(f => path.relative(projectRoot, f).replace(/\\/g, '/'))
+            .join(',');
+
+        const env = Object.assign({}, process.env, {
+            AMBIENTE: ambiente,
+            GREP_ACTIVE: 'true',
+            SEND_RESULTS: 'true'
+        });
+
+        if (testExecutionKey) {
+            env.TEST_EXECUTION_KEY = testExecutionKey;
+        }
+
+        if (verbose) {
+            console.log(`[DEBUG] Executando Cypress com comando npx cypress run`);
+            console.log(`[DEBUG] Variáveis de ambiente:`, Object.keys(env).filter(k => k.includes('AMBIENTE') || k.includes('TEST_EXECUTION_KEY') || k.includes('GREP')));
+        }
+
+        execSync(`npx cypress run --spec "${smokeSpecs}" --env grepTags=@smoke`, {
+            stdio: 'inherit',
+            cwd: projectRoot,
+            env: env
+        });
+
+    } catch (err) {
+        // Se Cypress retorna exit code != 0, é porque alguns testes falharam
+        // Mas eles foram executados e reportados ao Xray, então continuamos normalmente
+        if (err.code !== 0 && err.code !== null && err.code !== undefined) {
+            console.log(`⚠️  Cypress encerrou com exit code ${err.code} (alguns testes podem ter falhado)`);
+            console.log(`   Mas os resultados foram reportados ao Xray com sucesso.\n`);
+        } else {
+            // Erro genuíno, não apenas testes falhados
+            throw err;
+        }
+    }
+}
+
 // ========== MODO: EXECUÇÃO EM CICLO EXISTENTE ==========
 if (testExecutionKeyEnv) {
     console.log(`${'='.repeat(60)}`);
@@ -188,36 +226,9 @@ if (testExecutionKeyEnv) {
     console.log(`${'='.repeat(60)}`);
     console.log(`🎯 Ciclo: ${testExecutionKeyEnv}\n`);
 
-    const smokeSpecs = smokeFiles
-        .map(f => path.relative(projectRoot, f).replace(/\\/g, '/'))
-        .join(',');
-    
-    const cmd = ` cross-env AMBIENTE=${ambiente} GREP_ACTIVE=true TEST_EXECUTION_KEY=${testExecutionKeyEnv} SEND_RESULTS=true cypress run --spec "${smokeSpecs}" --env grepTags=@smoke`;
-    
-    if (verbose) {
-        console.log(`[DEBUG] Comando: ${cmd}\n`);
-    }
+    executarCypress(testExecutionKeyEnv);
 
-    try {
-        execSync(cmd, { 
-            stdio: 'inherit', 
-            shell: true,
-            cwd: projectRoot
-        });
-        console.log(`\n✅ Smoke executado no ciclo ${testExecutionKeyEnv}!\n`);
-    } catch (err) {
-        // Se Cypress retorna exit code != 0, é porque alguns testes falharam
-        // Mas eles foram executados e reportados ao Xray, então continuamos normalmente
-        if (err.status !== 0 && err.status !== null) {
-            console.log(`⚠️  Cypress encerrou com exit code ${err.status} (alguns testes podem ter falhado)`);
-            console.log(`   Mas os resultados foram reportados ao Xray com sucesso.\n`);
-        } else {
-            // Erro genuíno, não apenas testes falhados
-            console.error(`\n❌ Erro ao executar @smoke: ${err.message}\n`);
-            process.exit(1);
-        }
-    }
-
+    console.log(`\n✅ Smoke executado no ciclo ${testExecutionKeyEnv}!\n`);
     process.exit(0);
 }
 
@@ -228,45 +239,37 @@ if (testExecutionKeyEnv) {
         console.log(`📋 PASSO 1: CRIANDO CICLO NOVO`);
         console.log(`${'='.repeat(60)}\n`);
 
+        // Validar importação da classe
+        if (!TestExecutionCicloV1Multipart) {
+            throw new Error('Classe TestExecutionCicloV1Multipart não foi carregada corretamente');
+        }
+
         // Usar classe para criar ciclo
         const ciclo = new TestExecutionCicloV1Multipart();
 
-        const pipelineType = process.env.PIPELINE_TYPE || 'DEV';
-
-        const dataExecucao =
-            new Date().toLocaleDateString('pt-BR');
-
-        const timestamp =
-            new Date().toLocaleString('pt-BR');
-
-        const summary =
-            `[CEAT][${pipelineType}][${ambiente.toUpperCase()}] Smoke Test - ${dataExecucao}`;
+        const summary = `[CEAT][${pipelineType}][${ambiente.toUpperCase()}] Smoke Test - ${dataExecucao}`;
 
         const description = `
-        Execução Automatizada de Testes Smoke CEAT
+Execução Automatizada de Testes Smoke CEAT
 
-        📋 Projeto: CEAT
-        🚀 Pipeline: ${pipelineType}
-        🌍 Ambiente: ${ambiente.toUpperCase()}
-        📦 Aplicação: ${apiName}
-        ⏰ Data/Hora: ${timestamp}
+📋 Projeto: CEAT
+🚀 Pipeline: ${pipelineType}
+🌍 Ambiente: ${ambiente.toUpperCase()}
+📦 Aplicação: ${apiName}
+⏰ Data/Hora: ${timestamp}
 
-        ✅ Total de testes @smoke identificados: ${smokeTestsInfo.totalSmokeCases}
+✅ Total de testes @smoke identificados: ${smokeTestsInfo.totalSmokeCases}
 
-        Objetivo:
-        Garantir a estabilidade dos fluxos críticos da aplicação.
+Objetivo:
+Garantir a estabilidade dos fluxos críticos da aplicação.
 
-        Observações:
-        • Test Execution criada automaticamente
-        • Resultados enviados ao Xray
-        • Evidências anexadas automaticamente
-        `.trim();
+Observações:
+• Test Execution criada automaticamente
+• Resultados enviados ao Xray
+• Evidências anexadas automaticamente
+`.trim();
 
-        const testExecutionKey =
-            await ciclo.criarTestExecution(
-                summary,
-                description
-            );
+        const testExecutionKey = await ciclo.criarTestExecution(summary, description);
         
         if (!testExecutionKey) {
             throw new Error('Falha ao criar Test Execution');
@@ -280,33 +283,7 @@ if (testExecutionKeyEnv) {
         console.log(`📋 PASSO 2: EXECUTANDO @SMOKE`);
         console.log(`${'='.repeat(60)}\n`);
 
-        const smokeSpecs = smokeFiles
-            .map(f => path.relative(projectRoot, f).replace(/\\/g, '/'))
-            .join(',');
-        
-        const cmd = ` cross-env AMBIENTE=${ambiente} GREP_ACTIVE=true TEST_EXECUTION_KEY=${testExecutionKey} SEND_RESULTS=true cypress run --spec "${smokeSpecs}" --env grepTags=@smoke`;
-        
-        if (verbose) {
-            console.log(`[DEBUG] Comando: ${cmd}\n`);
-        }
-
-        try {
-            execSync(cmd, { 
-                stdio: 'inherit', 
-                shell: true,
-                cwd: projectRoot
-            });
-        } catch (execErr) {
-            // Se Cypress retorna exit code != 0, é porque alguns testes falharam
-            // Mas eles foram executados e reportados ao Xray, então continuamos normalmente
-            if (execErr.status !== 0 && execErr.status !== null) {
-                console.log(`⚠️  Cypress encerrou com exit code ${execErr.status} (alguns testes podem ter falhado)`);
-                console.log(`   Mas os resultados foram reportados ao Xray com sucesso.\n`);
-            } else {
-                // Erro genuíno, não apenas testes falhados
-                throw execErr;
-            }
-        }
+        executarCypress(testExecutionKey);
 
         console.log(`${'='.repeat(60)}`);
         console.log(`✅ Smoke executado!`);
@@ -318,6 +295,9 @@ if (testExecutionKeyEnv) {
 
     } catch (err) {
         console.error(`\n❌ ERRO: ${err.message}\n`);
+        if (verbose) {
+            console.error(`[DEBUG] Stack trace:`, err.stack);
+        }
         process.exit(1);
     }
 })();
