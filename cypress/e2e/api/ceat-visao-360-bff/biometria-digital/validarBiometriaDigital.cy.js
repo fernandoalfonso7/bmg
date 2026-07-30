@@ -38,7 +38,7 @@ describe('CEAT - Visao 360', () => {
     it('CT01 - Validar biometria digital com payload valido - retorna 204',
       {
         jiraKey: 'SOCT-4991',
-        tags: ['@api', '@ceat', '@visao360', '@biometria-digital', '@smoke', '@e2e', '@review-manual']
+        tags: ['@regressivo-ceat-visao-360-bff', '@smoke', '@ceat-visao-360-bff']
       },
       () => {
 
@@ -71,7 +71,7 @@ describe('CEAT - Visao 360', () => {
     it('CT02 - Validar biometria digital com payload vazio - retorna 400',
       {
         jiraKey: 'SOCT-4992',
-        tags: ['@api', '@ceat', '@visao360', '@biometria-digital', '@e2e', '@review-manual']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 
@@ -100,7 +100,7 @@ describe('CEAT - Visao 360', () => {
     it('CT03 - Validar biometria digital com CPF invalido - retorna 400',
       {
         jiraKey: 'SOCT-4993',
-        tags: ['@api', '@ceat', '@visao360', '@biometria-digital', '@e2e', '@review-manual']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 
@@ -129,7 +129,7 @@ describe('CEAT - Visao 360', () => {
     it('CT04 - Validar biometria digital com dedo inexistente ou nao vinculado - retorna 400',
       {
         jiraKey: 'SOCT-4994',
-        tags: ['@api', '@ceat', '@visao360', '@biometria-digital', '@e2e', '@review-manual']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 
@@ -158,7 +158,7 @@ describe('CEAT - Visao 360', () => {
 it('CT05 - Validar biometria digital com campos vazios - retorna 400',
       {
         jiraKey: 'SOCT-4995',
-        tags: ['@api', '@ceat', '@visao360', '@biometria-digital', '@e2e', '@review-manual']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 
@@ -196,7 +196,7 @@ it('CT05 - Validar biometria digital com campos vazios - retorna 400',
     it('CT06 - Validar biometria digital com acesso negado - retorna 422',
       {
         jiraKey: 'SOCT-4996',
-        tags: ['@api', '@ceat', '@visao360', '@biometria-digital', '@e2e', '@review-manual']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 

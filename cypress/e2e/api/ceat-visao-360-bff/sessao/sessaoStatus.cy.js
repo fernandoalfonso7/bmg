@@ -38,7 +38,7 @@ describe('CEAT - Visao 360', () => {
     it('CT01 - Consultar status da sessao com CPF valido - retorna 200',
       {
         jiraKey: 'SOCT-4945',
-        tags: ['@api', '@ceat', '@visao360', '@sessao', '@smoke', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff', '@smoke', '@ceat-visao-360-bff']
       },
       () => {
 
@@ -62,7 +62,7 @@ describe('CEAT - Visao 360', () => {
     it('CT02 - Consultar status da sessao com CPF invalido - retorna 400',
       {
         jiraKey: 'SOCT-4946',
-        tags: ['@api', '@ceat', '@visao360', '@sessao', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 

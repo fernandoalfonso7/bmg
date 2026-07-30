@@ -42,7 +42,7 @@ describe('CEAT - Visao 360', () => {
       {
         jiraKey: 'SOCT-XXXX',
         owner: 'qa-automation',
-        tags: ['@api', '@ceat', '@visao360', '@questionario', '@smoke', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff', '@ceat-visao-360-bff']
       },
       () => {
 
@@ -74,7 +74,7 @@ describe('CEAT - Visao 360', () => {
       {
         jiraKey: 'SOCT-XXXX',
         owner: 'qa-automation',
-        tags: ['@api', '@ceat', '@visao360', '@questionario', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 
@@ -104,7 +104,7 @@ describe('CEAT - Visao 360', () => {
       {
         jiraKey: 'SOCT-XXXX',
         owner: 'qa-automation',
-        tags: ['@api', '@ceat', '@visao360', '@questionario', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 
@@ -134,7 +134,7 @@ describe('CEAT - Visao 360', () => {
       {
         jiraKey: 'SOCT-XXXX',
         owner: 'qa-automation',
-        tags: ['@api', '@ceat', '@visao360', '@questionario', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 

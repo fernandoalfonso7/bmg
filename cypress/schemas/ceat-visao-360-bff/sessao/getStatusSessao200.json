@@ -10,7 +10,23 @@
       "type": "object",
       "properties": {
         "autenticado": {
-          "type": "boolean"
+          "type": "object",
+          "properties": {
+            "provaVida": {
+              "type": "boolean"
+            },
+            "facial": {
+              "type": "boolean"
+            },
+            "digital": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "provaVida",
+            "facial",
+            "digital"
+          ]
         }
       },
       "required": [

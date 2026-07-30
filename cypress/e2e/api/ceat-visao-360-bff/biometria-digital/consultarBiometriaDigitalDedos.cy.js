@@ -38,7 +38,7 @@ describe('CEAT - Visao 360', () => {
     it('CT01 - Consultar relacao de dedos cadastrados com CPF valido - retorna 200',
       {
         jiraKey: 'SOCT-4982',
-        tags: ['@api', '@ceat', '@visao360', '@biometria-digital', '@smoke', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff', '@smoke', 'ceat-visao-360-bff']
       },
       () => {
 
@@ -62,7 +62,7 @@ describe('CEAT - Visao 360', () => {
     it('CT02 - Consultar relacao de dedos cadastrados com CPF sem biometria - retorna 204',
       {
         jiraKey: 'SOCT-4983',
-        tags: ['@api', '@ceat', '@visao360', '@biometria-digital', '@review-manual', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 
@@ -85,7 +85,7 @@ describe('CEAT - Visao 360', () => {
     it('CT03 - Consultar relacao de dedos cadastrados com CPF invalido - retorna 400',
       {
         jiraKey: 'SOCT-4984',
-        tags: ['@api', '@ceat', '@visao360', '@biometria-digital', '@review-manual', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 

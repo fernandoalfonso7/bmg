@@ -151,7 +151,10 @@ module.exports = defineConfig({
           console.error("Falha ao gerar XML do XRay:", err);
         }
 
-        if (config.env.SEND_RESULTS === true) {
+        if (
+            config.env.SEND_RESULTS === true ||
+            config.env.SEND_RESULTS === 'true'
+          ) {
           try {
             await xrayJunitUploader(spec, results, config.env);
           } catch (err) {

@@ -38,7 +38,7 @@ describe('CEAT - Visao 360', () => {
     it('CT01 - Consultar visao do cliente com CPF/CNPJ valido - Funcionario - retorna 200',
       {
         jiraKey: 'SOCT-4818',
-        tags: ['@api', '@ceat', '@visao360', '@mandala', '@smoke', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff', '@smoke', '@ceat-visao-360-bff']
       },
       () => {
 
@@ -66,7 +66,7 @@ describe('CEAT - Visao 360', () => {
     it('CT02 - Consultar visao do cliente com CPF/CNPJ valido - Não Funcionario - retorna 200',
       {
         jiraKey: 'SOCT-4819',
-        tags: ['@api', '@ceat', '@visao360', '@mandala', '@smoke', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 
@@ -94,7 +94,7 @@ describe('CEAT - Visao 360', () => {
         it('CT03 - Consultar visao do cliente com CPF/CNPJ inexistente - retorna 204',
       {
         jiraKey: 'SOCT-4820',
-        tags: ['@api', '@ceat', '@visao360', '@mandala', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 
@@ -117,7 +117,7 @@ describe('CEAT - Visao 360', () => {
         it('CT05 - Consultar visao do cliente com CPF/CNPJ inválido - retorna 422',
       {
         jiraKey: 'SOCT-4821',
-        tags: ['@api', '@ceat', '@visao360', '@mandala', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 
@@ -171,7 +171,7 @@ describe('CEAT - Visao 360', () => {
     it('CT04 - Consultar visao do cliente sem CPF/CNPJ - retorna 400',
       {
         jiraKey: 'SOCT-4822',
-        tags: ['@api', '@ceat', '@visao360', '@mandala', '@e2e']
+        tags: ['@regressivo-ceat-visao-360-bff']
       },
       () => {
 
