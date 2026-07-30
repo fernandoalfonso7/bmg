@@ -231,41 +231,32 @@ if (testExecutionKeyEnv) {
         // Usar classe para criar ciclo
         const ciclo = new TestExecutionCicloV1Multipart();
         
-        const summary = `[${ambiente.toUpperCase()}] - 🚀  Testes smoke(Fumaça) - ${apiName} - ${new Date().toLocaleString('pt-BR')}`;
+        const pipelineType = process.env.PIPELINE_TYPE || 'DEV';
+        const dataExecucao = new Date().toLocaleDateString('pt-BR');
+
+        const summary =
+        `[CEAT][${pipelineType}][${ambiente.toUpperCase()}] Smoke Test - ${dataExecucao}`;        const timestamp = new Date().toLocaleString('pt-BR');
+        const pipelineType = process.env.PIPELINE_TYPE || 'DEV';
         const timestamp = new Date().toLocaleString('pt-BR');
+
         const description = `
-🚀 EXECUÇÃO AUTOMATIZADA DE TESTES SMOKE
-${'═'.repeat(50)}
+        Execução Automatizada de Testes Smoke CEAT
 
-📋 INFORMAÇÕES GERAIS:
-${'─'.repeat(50)}
-🔹 API Testada: ${apiName}
-🔹 Ambiente: ${ambiente.toUpperCase()}
-🔹 Total de Testes @smoke: ${smokeTestsInfo.totalSmokeCases + 1}
+        📋 Projeto: CEAT
+        🚀 Pipeline: ${pipelineType}
+        🌍 Ambiente: ${ambiente.toUpperCase()}
+        📦 Aplicação: ${apiName}
+        ⏰ Data/Hora: ${timestamp}
 
-⏱️ EXECUÇÃO:
-${'─'.repeat(50)}
-📅 Data: ${timestamp.split(' ')[0]}
-🕐 Hora: ${timestamp.split(' ')[1]}
+        ✅ Total de testes @smoke identificados: ${smokeTestsInfo.totalSmokeCases}
 
+        Objetivo:
+        Garantir a estabilidade dos fluxos críticos da aplicação.
 
-🎯 OBJETIVOS:
-${'─'.repeat(50)}
-✅ Validar fluxos críticos da API ${apiName}
-✅ Garantir estabilidade em ${ambiente.toUpperCase()}
-✅ Detectar regressões rapidamente
-✅ Manter cobertura de testes @smoke
-
-⚙️ CONFIGURAÇÃO:
-${'─'.repeat(50)}
-🏷️ Filtro: Apenas testes com tag @smoke
-🔄 Modo: Ciclo Novo + Execução Automática
-
-📝 NOTAS:
-${'─'.repeat(50)}
-• Gerado por: cicloSmoke.js
-• Filtro @smoke: Aplica grep para validar apenas testes críticos
-• Testes com falhas são reportados automaticamente
+        Observações:
+        • Test Execution criada automaticamente
+        • Resultados enviados ao Xray
+        • Evidências anexadas automaticamente
         `.trim();
         
         // Criar ciclo (sem testes ainda, só para obter KEY)
