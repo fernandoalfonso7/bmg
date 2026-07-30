@@ -72,8 +72,27 @@ class TestExecutionCicloV1Multipart {
 
             console.log('📝 Criando Test Execution...');
 
+            const seedTestKey =
+                process.env.XRAY_SEED_TEST_KEY ||
+                'SOCT-99999';
+
+            console.log(
+                `🧪 Seed Test utilizado: ${seedTestKey}`
+            );
+
+            const now = new Date().toISOString();
+
             const xrayJson = {
-                tests: [],
+                tests: [
+                    {
+                        testKey: seedTestKey,
+                        start: now,
+                        finish: now,
+                        status: 'PASSED',
+                        comment:
+                            'Teste utilizado exclusivamente para criação automática da Test Execution'
+                    }
+                ],
                 info: {
                     summary,
                     description,
@@ -98,7 +117,10 @@ class TestExecutionCicloV1Multipart {
 
             form.append(
                 'results',
-                Buffer.from(JSON.stringify(xrayJson), 'utf8'),
+                Buffer.from(
+                    JSON.stringify(xrayJson),
+                    'utf8'
+                ),
                 {
                     filename: 'results.json',
                     contentType: 'application/json'
@@ -107,7 +129,10 @@ class TestExecutionCicloV1Multipart {
 
             form.append(
                 'info',
-                Buffer.from(JSON.stringify(issueFields), 'utf8'),
+                Buffer.from(
+                    JSON.stringify(issueFields),
+                    'utf8'
+                ),
                 {
                     filename: 'info.json',
                     contentType: 'application/json'
@@ -122,16 +147,22 @@ class TestExecutionCicloV1Multipart {
                         ...form.getHeaders(),
                         Authorization: `Bearer ${this.token}`
                     },
-                    httpsAgent: this.agent
+                    httpsAgent: this.agent,
+                    maxContentLength: Infinity,
+                    maxBodyLength: Infinity,
+                    timeout: 30000
                 }
             );
 
             const executionKey =
                 response.data?.testExecutionKey ||
                 response.data?.key ||
+                response.data?.testExecIssue?.key ||
                 null;
 
-            console.log(`✅ Test Execution criado: ${executionKey}`);
+            console.log(
+                `✅ Test Execution criada: ${executionKey}`
+            );
 
             return executionKey;
 
