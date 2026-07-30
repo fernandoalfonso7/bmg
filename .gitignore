@@ -3,6 +3,3 @@ cypress/reports
 cypress/videos
 cypress/screenshots
 cypress/downloads
-package-lock.json
-cypress.env.json
-cypress/config/*-secrets.json
