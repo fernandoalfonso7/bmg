@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "postTransferencia200",
+  "type": "object",
+  "properties": {
+    "success": { "type": "boolean" },
+    "data": {
+      "type": "object",
+      "properties": {
+        "idsRetorno": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sistema": { "type": ["string", "null"] },
+              "codigo": { "type": ["string", "null"] },
+              "idSituacao": { "type": "number" },
+              "situacao": { "type": ["string", "null"] },
+              "nsu": { "type": "number" },
+              "numeroLiquidacao": { "type": "number" },
+              "nsuStandin": { "type": ["string", "null"] },
+              "idLancamento": { "type": ["string", "null"] },
+              "idSistemaExternoDebito": { "type": ["string", "null"] },
+              "idSistemaExternoCredito": { "type": ["string", "null"] }
+            }
+          }
+        }
+      },
+      "required": ["idsRetorno"]
+    },
+    "code": { "type": "number" },
+    "notifications": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": { "type": "string" },
+          "key": { "type": "string" },
+          "type": { "type": ["number", "string"] },
+          "messages": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "required": ["success", "data", "code"]
+}

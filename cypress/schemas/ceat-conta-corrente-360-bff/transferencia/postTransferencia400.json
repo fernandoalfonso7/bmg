@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "postTransferencia400",
+  "type": "object",
+  "properties": {
+    "success": { "type": "boolean" },
+    "data": {},
+    "code": { "type": "number" },
+    "notifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": { "type": "string" },
+          "key": { "type": "string" },
+          "type": { "type": "number" },
+          "messages": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["timestamp", "key", "type", "messages"]
+      }
+    }
+  },
+  "required": ["success", "data", "code", "notifications"]
+}

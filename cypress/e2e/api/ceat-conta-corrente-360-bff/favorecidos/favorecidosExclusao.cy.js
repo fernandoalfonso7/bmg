@@ -1,0 +1,338 @@
+// @testExecutionKey=SOCT-3619
+
+import { favorecidosRoutes }
+  from '../../../../routes/ceat-conta-corrente-360-bff/favorecidos.routes'
+
+import { favorecidosExclusaoData as data }
+  from '../../../../support/data/ceat-conta-corrente-360-bff/favorecidos/favorecidosExclusao.data'
+
+describe('CEAT - Conta Corrente 360', () => {
+
+  const documento = data.documento
+
+  function executarRequest(route, body, failOnStatusCode = false) {
+
+    return cy.requestGlobal(
+      'DELETE',
+      Cypress.env('url').ceat['ceat-conta-corrente-360-bff'],
+      route,
+      {
+        body,
+        failOnStatusCode,
+        headers: {
+          'x-api-documento': documento
+        },
+        auth: {
+          bearer: Cypress.env('authTokenCeat')
+        }
+      }
+    )
+  }
+
+  context('Grupo: favorecidos', () => {
+
+    before(() => {
+      cy.gerarTokenCeat()
+      cy.autenticarCpf()
+    })
+
+    beforeEach(() => {
+      Cypress.env('tipoTeste', 'api')
+      Cypress.env('apiProjeto', 'ceat-conta-corrente-360-bff')
+      Cypress.env('apiGrupo', 'favorecidos')
+    })
+
+    it('CT001 - Deletar favorecido - retorno 200',
+      {
+        jiraKey: 'SOCT-4167',
+        tags: ['@regressivo-contaCorrente360', '@smoke', '@ceat-conta-corrente-360-bff']
+      },
+      () => {
+        const params = data.exclusaoSucesso
+
+        const route = favorecidosRoutes.exclusao
+          .replace('{agencia}', params.path.agencia)
+          .replace('{conta}', params.path.conta)
+
+        cy.garantirFavorecidoParaExclusao(params)
+          .then((bodyAjustado) => {
+
+            executarRequest(route, bodyAjustado)
+              .then((response) => {
+
+                cy.validarStatusCode(response, 200)
+
+                cy.validarSchemaResposta(
+                  'ceat-conta-corrente-360-bff/favorecidos/deleteFavorecidos200.json',
+                  response.body
+                )
+
+                expect(response.body.success).to.eq(true)
+                expect(response.body.data).to.eq('OK')
+              })
+          })
+      }
+    )
+
+    it('CT002 - Deletar favorecido com id invalido - retorno 422',
+      {
+        jiraKey: 'SOCT-4168',
+        tags: ['@regressivo-contaCorrente360']
+      },
+      () => {
+        const params = data.idInvalido422
+
+        const route = favorecidosRoutes.exclusao
+          .replace('{agencia}', params.path.agencia)
+          .replace('{conta}', params.path.conta)
+
+        executarRequest(route, params.body, false)
+          .then((response) => {
+
+            cy.validarStatusCode(response, 422)
+
+            cy.validarSchemaResposta(
+              'ceat-conta-corrente-360-bff/favorecidos/deleteFavorecidos422.json',
+              response.body
+            )
+
+            cy.validarErro422Padrao(response, [
+              {
+                key: 'erro',
+                messages: ['O favorecido de identificador 1497204 não existe na base de dados.']
+              }
+            ])
+          })
+      }
+    )
+
+    it('CT003 - Deletar favorecido com idFavorecido invalido - retorno 422',
+      {
+        jiraKey: 'SOCT-4169',
+        tags: ['@regressivo-contaCorrente360']
+      },
+      () => {
+        const params = data.idFavorecidoInvalido422
+
+        const route = favorecidosRoutes.exclusao
+          .replace('{agencia}', params.path.agencia)
+          .replace('{conta}', params.path.conta)
+
+        executarRequest(route, params.body, false)
+          .then((response) => {
+
+            cy.validarStatusCode(response, 422)
+
+            cy.validarSchemaResposta(
+              'ceat-conta-corrente-360-bff/favorecidos/deleteFavorecidos422.json',
+              response.body
+            )
+
+            cy.validarErro422Padrao(response, [
+              {
+                key: 'erro',
+                messages: ['O favorecido de identificador 812664 não corresponde com o identificador da conta.']
+              }
+            ])
+          })
+      }
+    )
+
+    it('CT004 - Deletar favorecido já excluído - retorno 422',
+      {
+        jiraKey: 'SOCT-4170',
+        tags: ['@regressivo-contaCorrente360']
+      },
+      () => {
+        const params = data.favorecidoJaExcluido422
+
+        const route = favorecidosRoutes.exclusao
+          .replace('{agencia}', params.path.agencia)
+          .replace('{conta}', params.path.conta)
+
+        executarRequest(route, params.body, false)
+          .then((response) => {
+
+            cy.validarStatusCode(response, 422)
+
+            cy.validarSchemaResposta(
+              'ceat-conta-corrente-360-bff/favorecidos/deleteFavorecidos422.json',
+              response.body
+            )
+
+            const id = params.body[0].id
+            const mensagemEsperada = `O favorecido de identificador ${id} não existe na base de dados.`
+
+            cy.validarErro422Padrao(response, [
+              {
+                key: 'erro',
+                messages: [mensagemEsperada]
+              }
+            ])
+          })
+      }
+    )
+
+    it('CT005 - Deletar favorecido com payload vazio - retorno 400',
+      {
+        jiraKey: 'SOCT-4171',
+        tags: ['@regressivo-contaCorrente360']
+      },
+      () => {
+        const params = data.payloadVazio400
+
+        const route = favorecidosRoutes.exclusao
+          .replace('{agencia}', params.path.agencia)
+          .replace('{conta}', params.path.conta)
+
+        executarRequest(route, params.body, false)
+          .then((response) => {
+
+            cy.validarStatusCode(response, 400)
+
+            cy.validarSchemaResposta(
+              'ceat-conta-corrente-360-bff/favorecidos/deleteFavorecidos400.json',
+              response.body
+            )
+
+            cy.validarErro400Padrao(response, [
+              {
+                key: '',
+                messages: ['A lista de favorecidos a ser deletada deve ser informada.']
+              }
+            ])
+          })
+      }
+    )
+
+    it('CT006 - Deletar favorecido apenas com id informado - retorno 400',
+      {
+        jiraKey: 'SOCT-4172',
+        tags: ['@regressivo-contaCorrente360']
+      },
+      () => {
+        const params = data.apenasId400
+
+        const route = favorecidosRoutes.exclusao
+          .replace('{agencia}', params.path.agencia)
+          .replace('{conta}', params.path.conta)
+
+        executarRequest(route, params.body, false)
+          .then((response) => {
+
+            cy.validarStatusCode(response, 400)
+
+            cy.validarSchemaResposta(
+              'ceat-conta-corrente-360-bff/favorecidos/deleteFavorecidos400.json',
+              response.body
+            )
+
+            cy.validarErro400Padrao(response, [
+              {
+                key: 'x[0].IdFavorecido',
+                messages: ['IdFavorecido deve ser informado.']
+              }
+            ])
+          })
+      }
+    )
+
+    it('CT007 - Deletar favorecido com id e idFavorecido igual a zero - retorno 400',
+      {
+        jiraKey: 'SOCT-4173',
+        tags: ['@regressivo-contaCorrente360']
+      },
+      () => {
+        const params = data.idZero400
+
+        const route = favorecidosRoutes.exclusao
+          .replace('{agencia}', params.path.agencia)
+          .replace('{conta}', params.path.conta)
+
+        executarRequest(route, params.body, false)
+          .then((response) => {
+
+            cy.validarStatusCode(response, 400)
+
+            cy.validarSchemaResposta(
+              'ceat-conta-corrente-360-bff/favorecidos/deleteFavorecidos400.json',
+              response.body
+            )
+
+            cy.validarErro400Padrao(response, [
+              {
+                key: 'x[0].Id',
+                messages: ['Id deve ser maior que zero.']
+              },
+              {
+                key: 'x[0].IdFavorecido',
+                messages: ['IdFavorecido deve ser maior que zero.']
+              }
+            ])
+          })
+      }
+    )
+
+    it('CT008 - Deletar favorecido com id e idFavorecido vazio - retorno 400',
+      {
+        jiraKey: 'SOCT-4174',
+        tags: ['@regressivo-contaCorrente360']
+      },
+      () => {
+        const params = data.jsonInvalido400
+
+        const route = favorecidosRoutes.exclusao
+          .replace('{agencia}', params.path.agencia)
+          .replace('{conta}', params.path.conta)
+
+        executarRequest(route, params.body, false)
+          .then((response) => {
+
+            cy.validarStatusCode(response, 400)
+
+            cy.validarSchemaResposta(
+              'ceat-conta-corrente-360-bff/favorecidos/deleteFavorecidos400.json',
+              response.body
+            )
+
+            cy.validarErro400Padrao(response, [
+              { key: '[0].id', messages: ["Path '[0].id"] },
+              { key: '[0].idFavorecido', messages: ["Path '[0].idFavorecido"] }
+            ])
+          })
+      }
+    )
+
+    it('CT009 - agência e conta zero - retorno 400',
+      {
+        jiraKey: 'SOCT-4175',
+        tags: ['@regressivo-contaCorrente360']
+      },
+      () => {
+        const params = data.agenciaContaZero400
+
+        const route = favorecidosRoutes.exclusao
+          .replace('{agencia}', params.path.agencia)
+          .replace('{conta}', params.path.conta)
+
+        executarRequest(route, params.body, false)
+          .then((response) => {
+
+            cy.validarStatusCode(response, 400)
+
+            cy.validarSchemaResposta(
+              'ceat-conta-corrente-360-bff/favorecidos/deleteFavorecidos400.json',
+              response.body
+            )
+
+            cy.validarErro400Padrao(response, [
+              {
+                key: 'Agencia',
+                messages: ['O campo Agencia deve ser maior que zero.']
+              }
+            ])
+          })
+      }
+    )
+  })
+})

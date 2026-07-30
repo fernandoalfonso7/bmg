@@ -7,7 +7,12 @@
   "author": "",
   "type": "commonjs",
   "scripts": {
-    "cy:run": "cypress run --env grepTags=@smoke",
+    "cy:run": "cypress run --env grepTags=@smoke,configFile=hml,SEND_RESULTS=true",
+    "cy:run:hml": "cross-env PIPELINE_TYPE=QA SEND_RESULTS=true LOCAL_DEV=false node utils/cicloSmoke.js all hml --create-new",
+    "cy:run:uat": "cross-env PIPELINE_TYPE=QA SEND_RESULTS=true LOCAL_DEV=false node utils/cicloSmoke.js all uat --create-new",
+    "cy:run:dev:hml": "cross-env PIPELINE_TYPE=DEV SEND_RESULTS=true LOCAL_DEV=false node utils/cicloSmoke.js $(BMGAppName) hml --create-new",
+    "cy:run:dev:uat": "cross-env PIPELINE_TYPE=DEV SEND_RESULTS=true LOCAL_DEV=false node utils/cicloSmoke.js $(BMGAppName) uat --create-new",
+    "prepare:env": "node -e \"const fs = require('fs'); const file = JSON.parse(fs.readFileSync('azure-secrets.json')); const finalContent = file.env ? file.env : file; fs.writeFileSync('cypress.env.json', JSON.stringify(finalContent, null, 2));\"",
     "open": "cypress open"
   },
   "devDependencies": {
@@ -17,10 +22,16 @@
     "chai-json-schema": "^1.5.1",
     "chai-json-schema-ajv": "^5.2.4",
     "cpf-cnpj-validator": "^1.0.3",
+    "cross-env": "^10.1.0",
     "cypress": "13.6.6",
     "cypress-iframe": "^1.0.1",
     "cypress-mochawesome-reporter": "^4.0.2",
     "cypress-plugin-api": "^2.11.2",
     "cypress-xpath": "^2.0.1"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "form-data": "^4.0.6",
+    "xml2js": "^0.6.2"
   }
 }

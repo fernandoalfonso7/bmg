@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "nome": {
+          "type": ["string", "null"]
+        },
+        "documento": {
+          "type": ["string", "null"]
+        },
+        "idade": {
+          "type": ["integer", "null"]
+        },
+        "grauVulnerabilidade": {
+          "type": ["string", "null"]
+        },
+        "vip": {
+          "type": "boolean"
+        },
+        "isFuncionarioBmg": {
+          "type": "boolean"
+        },
+        "nivelCargoFuncionario": {
+          "type": ["string", "null"]
+        },
+        "uiEnvolvido": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "modulos": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "properties": {
+              "titulo": {
+                "type": ["string", "null"]
+              },
+              "prioridade": {
+                "type": "integer"
+              },
+              "notificacao": {
+                "type": "integer"
+              },
+              "observacao": {
+                "type": ["string", "null"]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "code": {
+      "type": "number"
+    },
+    "notifications": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": ["string", "null"]
+          },
+          "key": {
+            "type": ["string", "null"]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Business", "Exception"]
+          },
+          "messages": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "success",
+    "data",
+    "code"
+  ],
+  "additionalProperties": false
+}

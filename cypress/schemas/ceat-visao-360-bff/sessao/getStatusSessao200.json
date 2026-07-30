@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Generated schema for Root",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "autenticado": {
+          "type": "object",
+          "properties": {
+            "provaVida": {
+              "type": "boolean"
+            },
+            "facial": {
+              "type": "boolean"
+            },
+            "digital": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "provaVida",
+            "facial",
+            "digital"
+          ]
+        }
+      },
+      "required": [
+        "autenticado"
+      ]
+    },
+    "code": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "success",
+    "data",
+    "code"
+  ]
+}

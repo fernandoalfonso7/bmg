@@ -1,0 +1,29 @@
+{
+  "env": {
+    "url": {
+      "demoApi": "https://demoqa.com/",
+      "demoWeb": "https://demowebshop.tricentis.com/",
+      "ceatApi": "https://ceat-pacote-beneficios-tarifas-bff-uat.cloudbmg.app.br",
+
+      "ceat": {
+        "ceat-conta-corrente-360-bff": "https://ceat-conta-corrente-360-bff-uat.cloudbmg.app.br"
+      }
+    },
+
+    "ceat": {
+      "authEndpoint": "/v1/authenticate"
+    },
+
+    "dadosApi": {
+      "nome": "joao",
+      "login": 123456,
+      "msgAutorizado": "User authorized successfully."
+    },
+
+    "dadosWeb": {
+      "nome": "maria",
+      "login": 123456,
+      "msgRegistroSucesso": "Your registration completed"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Schema de response 200 - GET /v1/questionario",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": ["string", "null"]
+        },
+        "appname": {
+          "type": ["string", "null"]
+        },
+        "version": {
+          "type": ["string", "null"]
+        },
+        "successful": {
+          "type": "boolean"
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "object",
+              "properties": {
+                "uuid": {
+                  "type": "string"
+                },
+                "data": {
+                  "type": "object"
+                },
+                "script": {
+                  "type": ["string", "null"]
+                },
+                "questions": {
+                  "type": ["array", "null"],
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": ["uuid"]
+            },
+            "message": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["result"]
+        },
+        "uuid": {
+          "type": "string"
+        }
+      },
+      "required": ["successful", "output", "uuid"]
+    },
+    "code": {
+      "type": "number"
+    },
+    "notifications": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": ["string", "null"]
+          },
+          "key": {
+            "type": ["string", "null"]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Business", "Exception"]
+          },
+          "messages": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["timestamp", "key", "type", "messages"]
+      }
+    }
+  },
+  "required": ["success", "data", "code"]
+}

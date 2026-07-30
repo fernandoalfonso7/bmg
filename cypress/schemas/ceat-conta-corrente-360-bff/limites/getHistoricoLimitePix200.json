@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "getHistoricoLimitePix200",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "itens": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "tipoLimite": {
+                "type": ["string", "null"]
+              },
+              "dataSolicitacao": {
+                "type": "string"
+              },
+              "origem": {
+                "type": ["string", "null"]
+              },
+              "usuarioSolicitante": {
+                "type": ["string", "null"]
+              },
+              "usuarioAlteracao": {
+                "type": ["string", "null"]
+              },
+              "dataAlteracao": {
+                "type": ["string", "null"]
+              },
+              "solicitacao": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "total": {
+          "type": "integer"
+        },
+        "tamanhoPagina": {
+          "type": "integer"
+        },
+        "paginaAtual": {
+          "type": "integer"
+        },
+        "totalPaginas": {
+          "type": "integer"
+        }
+      }
+    },
+    "code": {
+      "type": "number"
+    },
+    "notifications": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": ["string", "null"]
+          },
+          "key": {
+            "type": ["string", "null"]
+          },
+          "type": {
+            "type": ["string", "number", "null"]
+          },
+          "messages": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["success", "data", "code"]
+}

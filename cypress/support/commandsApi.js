@@ -1,3 +1,4 @@
+
 const { expect } = require("chai").use(require('chai-json-schema'));
 
 /**
@@ -155,16 +156,29 @@ Cypress.Commands.add('obterDataAtual', () => {
 })
 
 
- // Gera um novo token CEAT.
+// Gera um novo token CEAT.
 Cypress.Commands.add('gerarTokenCeat', () => {
 
   const baseUrl = Cypress.env('url')?.ceatApi
   const authEndpoint = Cypress.env('ceat')?.authEndpoint
-  const basicAuth = Cypress.env('ceat_basic_auth')
 
-  if (!basicAuth) {
-    throw new Error('ceat_basic_auth não definido no ambiente')
+  let user = Cypress.env('credentials.apis.ceat.username')
+  let password = Cypress.env('credentials.apis.ceat.password')
+
+  if (!user || !password) {
+    user = Cypress.env('ceat_user')
+    password = Cypress.env('ceat_password')
   }
+
+  if (!user || !password) {
+    throw new Error(
+      'Credenciais CEAT não definidas no ambiente'
+    )
+  }
+
+  const basicAuth = Buffer
+    .from(`${user}:${password}`)
+    .toString('base64')
 
   return cy.request({
     method: 'POST',
@@ -173,13 +187,11 @@ Cypress.Commands.add('gerarTokenCeat', () => {
       Authorization: `Basic ${basicAuth}`,
       'Content-Type': 'application/json'
     },
+    body: {},
     failOnStatusCode: false
   }).then((response) => {
 
     if (response.status !== 200) {
-      cy.log(`Erro ao gerar token CEAT | Status: ${response.status}`)
-      cy.log(`Resposta: ${JSON.stringify(response.body)}`)
-
       throw new Error(
         `Falha ao gerar token CEAT | Status: ${response.status}`
       )
@@ -195,9 +207,11 @@ Cypress.Commands.add('gerarTokenCeat', () => {
 
     cy.log('Token CEAT gerado com sucesso')
 
+    return cy.wrap(token, { log: false })
   })
 
 })
+
 
 // Gera um novo token PIX
 Cypress.Commands.add('gerarTokenPix', () => {
@@ -241,4 +255,35 @@ Cypress.Commands.add('gerarUUID', () => {
 
   return cy.wrap(uuid, { log: false })
 })
+
+// Autentica um CPF na API de autenticação do projeto Conta Corrente 360 e retorna a resposta da requisição.
+import { biometriaDigitalRoutes }
+  from '../routes/ceat-visao-360-bff/biometria-digital.routes'
+
+import { validarBiometriaDigitalParams }
+  from './data/ceat-visao-360-bff/biometria-digital/validarBiometriaDigital.data'
+
+Cypress.Commands.add(
+  'autenticarCpf',
+  () => {
+
+    const payload = validarBiometriaDigitalParams.cenarioValido
+
+    return cy.requestGlobal(
+      'POST',
+      Cypress.env('url').ceat['ceat-visao-360-bff'],
+      biometriaDigitalRoutes.validarBiometriaDigital,
+      {
+        body: payload,
+        auth: {
+          bearer: Cypress.env('authTokenCeat')
+        }
+      }
+    )
+
+    cy.log(`✅ CPF ${payload.cpf} autenticado com sucesso`)
+
+  }
+)
+
 

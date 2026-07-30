@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "getLimites200",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "properties": {
+          "tipoConta": {
+            "type": "integer"
+          },
+          "codigoOperacao": {
+            "type": "integer"
+          },
+          "descricaoOperacao": {
+            "type": ["string", "null"]
+          },
+          "horaInicio": {
+            "type": ["string", "null"]
+          },
+          "horaFim": {
+            "type": ["string", "null"]
+          },
+          "valorMinimo": {
+            "type": "number"
+          },
+          "valorMaximo": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "code": {
+      "type": "number"
+    },
+    "notifications": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": ["string", "null"]
+          },
+          "key": {
+            "type": ["string", "null"]
+          },
+          "type": {
+            "type": ["string", "number"]
+          },
+          "messages": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["success", "data", "code"]
+}

@@ -3,20 +3,100 @@ const fs = require("fs-extra");
 const path = require("path");
 const { plugin: cypressGrepPlugin } = require("@cypress/grep/plugin");
 
-// Função para carregar o arquivo de configuração personalizado
-function getConfigurationByFile(file) {
-  const pathToConfigFile = path.resolve(".", "cypress/config", `${file}.json`);
-  return fs.readJson(pathToConfigFile);
+// ✅ Carrega config + secrets por ambiente
+async function applyConfigurationByFile(config) {
+  const file = config.env.configFile || "hml";
+
+  const configFolder = path.resolve(".", "cypress/config");
+  const pathToConfigFile = path.join(configFolder, `${file}.json`);
+  const pathToSecretsFile = path.join(configFolder, `${file}-secrets.json`);
+
+  // ✅ Config (não sensível)
+  const customConfig = await fs.readJson(pathToConfigFile);
+
+  // ✅ Secrets locais (se existirem)
+  let secretsConfig = {};
+  if (await fs.pathExists(pathToSecretsFile)) {
+    secretsConfig = await fs.readJson(pathToSecretsFile);
+  } else {
+    console.warn(`[Cypress config] Arquivo de secrets não encontrado: ${pathToSecretsFile}`);
+  }
+
+  // ✅ Separação de env
+  const { env: customEnv = {}, ...customConfigWithoutEnv } = customConfig;
+  const { env: secretsEnv = {} } = secretsConfig;
+
+  // ✅ Merge final
+  Object.assign(config, customConfigWithoutEnv);
+  Object.assign(config.env, customEnv, secretsEnv);
+
+  // ✅ 🔥 PROTEÇÃO INTELIGENTE (mantendo compatibilidade total)
+  const user =
+    config.env["credentials.apis.ceat.username"] ||
+    config.env.ceat_user;
+
+  const password =
+    config.env["credentials.apis.ceat.password"] ||
+    config.env.ceat_password;
+
+  if (!user || !password) {
+    throw new Error(`
+❌ ERRO DE CONFIGURAÇÃO - CREDENCIAIS CEAT NÃO ENCONTRADAS
+
+Ambiente: ${file}
+
+As credenciais CEAT não foram carregadas corretamente.
+
+--------------------------------------------------
+
+✅ COMO RESOLVER:
+
+👉 Execução LOCAL:
+
+Verifique se existe o arquivo:
+cypress/config/${file}-secrets.json
+
+E se contém:
+{
+  "env": {
+    "credentials.apis.ceat.username": "...",
+    "credentials.apis.ceat.password": "..."
+  }
+}
+
+👉 Execução PIPELINE:
+
+Verifique se as variáveis foram injetadas corretamente:
+
+- ceat_user
+- ceat_password
+
+OU
+
+se são carregadas via cypress.env.json
+
+--------------------------------------------------
+
+💡 POSSÍVEIS CAUSAS:
+
+- Arquivo de secrets não existe
+- Pipeline não injetou variáveis
+- Nome das variáveis divergente
+- Ambiente incorreto (configFile)
+
+--------------------------------------------------
+`);
+  }
+
+  return config;
 }
 
 module.exports = defineConfig({
   defaultCommandTimeout: 40000,
-
   watchForFileChanges: false,
   chromeWebSecurity: false,
   screenshotOnRunFailure: false,
 
-  betterRetries: true,
   retries: 1,
 
   viewportWidth: 1280,
@@ -47,64 +127,45 @@ module.exports = defineConfig({
 
   e2e: {
     async setupNodeEvents(on, config) {
+      
 
-      // ✅ Plugin tags
+      // ✅ CORE: aplica config por ambiente
+      await applyConfigurationByFile(config);
+
+      // ✅ Plugin de tags
       cypressGrepPlugin(config);
 
-      // ✅ Reporter
+      // ✅ Mochawesome Reporter
       require("cypress-mochawesome-reporter/plugin")(on);
 
-      // ✅ XRay writer
+      // ✅ XRay Writer
       const xrayWriter = require("./utils/xrayJunitWriter");
       xrayWriter.register(on);
 
       const xrayJunitUploader = require("./utils/xrayJunitUploader");
+
       on("after:spec", async (spec, results) => {
         try {
           await xrayWriter.writeXrayJunit(spec, results);
         } catch (err) {
-          console.error("Falha ao gerar o XML do XRay:", err);
+          console.error("Falha ao gerar XML do XRay:", err);
         }
 
-        if (config.env.SEND_RESULTS === true) {
+        if (
+            config.env.SEND_RESULTS === true ||
+            config.env.SEND_RESULTS === 'true'
+          ) {
           try {
             await xrayJunitUploader(spec, results, config.env);
           } catch (err) {
-            console.error("Falha no envio dos reports para o XRay:", err);
+            console.error("Falha ao enviar resultados para o XRay:", err);
           }
         } else {
-          console.log("SEND_RESULTS não definido como true. Pulando upload de resultados.");
+          console.log("SEND_RESULTS não definido como true. Pulando upload.");
         }
       });
 
-      // ✅ Carrega config custom (hml, dev, etc)
-      const file = config.env.configFile || "hml";
-      const customConfig = await getConfigurationByFile(file);
-
-      // ✅ 🔥 AJUSTE IMPORTANTE (AWS → Cypress ENV)
-      const awsCeatBasicAuth = process.env.Credentials__Apis__Ceat__BasicAuth;
-
-      // ✅ Fallback inteligente
-      config.env.ceat_basic_auth =
-        awsCeatBasicAuth ||
-        customConfig.env?.ceat_basic_auth ||
-        config.env.ceat_basic_auth;
-
-      // ✅ Debug controlado (opcional)
-      if (!config.env.ceat_basic_auth) {
-        console.warn("⚠️ ceat_basic_auth NÃO está definido em nenhum lugar");
-      }
-
-      // ✅ Merge final
-      return {
-        ...config,
-        ...customConfig,
-        env: {
-          ...config.env,
-          ...customConfig.env,
-          ceat_basic_auth: config.env.ceat_basic_auth
-        }
-      };
+      return config;
     },
   }
 });

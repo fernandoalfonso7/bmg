@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Schema de response 200 - GET /v1/bancos",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "integer"
+          },
+          "descricao": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["codigo", "descricao"]
+      }
+    },
+    "code": {
+      "type": "integer"
+    },
+    "notifications": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": ["string", "null"]
+          },
+          "key": {
+            "type": ["string", "null"]
+          },
+          "type": {
+            "type": ["string", "number"]
+          },
+          "messages": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["timestamp", "key", "type", "messages"]
+      }
+    }
+  },
+  "required": ["success", "data", "code"]
+}
